@@ -1,0 +1,38 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { authRoutes } from './routes/auth.routes'
+import { dashboardRoutes } from './routes/dashboard.routes'
+import { authGuard } from '../middleware/auth.guard'
+
+const routes = [
+  {
+    path: '/',
+    redirect: '/dashboard',
+  },
+  ...authRoutes,
+  {
+    path: '/',
+    component: () => import('../layouts/DefaultLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      ...dashboardRoutes,
+    ],
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('../pages/NotFound.vue'),
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    return { top: 0 }
+  },
+})
+
+router.beforeEach(authGuard)
+
+export default router
