@@ -6,7 +6,7 @@ import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <div class="app-layout">
+  <v-app class="app-layout">
     <!-- <AppSidebar /> -->
     <div class="app-main">
       <!-- <AppHeader /> -->
@@ -15,5 +15,5 @@ import { RouterView } from 'vue-router'
       </main>
     </div>
     <!-- <AppNotifications /> -->
-  </div>
+  </v-app>
 </template>

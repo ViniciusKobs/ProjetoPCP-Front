@@ -3,7 +3,7 @@ import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <div class="auth-layout">
+  <v-app>
     <RouterView />
-  </div>
+  </v-app>
 </template>
