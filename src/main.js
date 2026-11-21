@@ -21,7 +21,9 @@ const vuetify = createVuetify({
         colors: {
           primary: '#14B8A6',
           'primary-darken-1': '#0F9E8E',
-          secondary: '#0F1923',
+          secondary: '#0F172A',
+          brand: '#0D9488',
+          'on-brand': '#FFFFFF',
           background: '#F5F7FA',
           surface: '#FFFFFF',
           error: '#EF4444',

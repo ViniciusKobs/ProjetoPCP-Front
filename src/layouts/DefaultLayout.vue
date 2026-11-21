@@ -2,7 +2,7 @@
 import { RouterView } from 'vue-router'
 // import AppSidebar from '../components/layout/AppSidebar.vue'
 // import AppHeader from '../components/layout/AppHeader.vue'
-// import AppNotifications from '../components/layout/AppNotifications.vue'
+import AppToast from '../components/AppToast.vue'
 </script>
 
 <template>
@@ -14,6 +14,6 @@ import { RouterView } from 'vue-router'
         <RouterView />
       </main>
     </div>
-    <!-- <AppNotifications /> -->
+    <AppToast />
   </v-app>
 </template>

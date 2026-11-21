@@ -14,8 +14,9 @@ export async function authGuard(to, from, next) {
     return next({ name: 'Dashboard' })
   }
 
-  const requiredPermission = to.meta.permission
-  if (requiredPermission && !authStore.hasPermission(requiredPermission)) {
+  // Optional per-route restriction: meta: { roles: ['admin', ...] }
+  const allowedRoles = to.meta.roles
+  if (allowedRoles?.length && !authStore.hasRole(...allowedRoles)) {
     return next({ name: 'Dashboard' })
   }
 
