@@ -8,12 +8,14 @@ import { formatReportValue, rowIdKey, toTableRows, visibleColumns } from '../../
  *
  * Cells are rendered by column type. To customize one column, use the slot
  * `cell-<colKey>` ({ value, row, column }).
+ *
+ * With no `report` and not loading, it shows a "report not implemented" notice.
  */
+const slots = defineSlots()
+
 const props = defineProps({
   report: { type: Object, default: null },
   loading: { type: Boolean, default: false },
-  /** Shown until the first response arrives (the report's own title wins after that). */
-  fallbackTitle: { type: String, default: '' },
   /** Item name for the footer, e.g. 'pedidos' -> "Exibindo 1–10 de 23 pedidos". */
   itemsLabel: { type: String, default: 'registros' },
   /**
@@ -29,7 +31,8 @@ const page = defineModel('page', { type: Number, default: 1 })
 const columns = computed(() => visibleColumns(props.report))
 const rows = computed(() => toTableRows(props.report))
 const idKey = computed(() => rowIdKey(props.report))
-const title = computed(() => props.report?.title ?? props.fallbackTitle)
+/** Always the report's own title; there is none until a report arrives. */
+const title = computed(() => props.report?.title ?? '')
 
 const pagination = computed(() => {
   const { total = 0, page: current = 1, limit = rows.value.length || 1 } = props.report?.pagination ?? {}
@@ -50,7 +53,10 @@ function cellAlign(column) {
 
 <template>
   <v-card flat border rounded="lg">
-    <div class="d-flex flex-wrap align-center justify-space-between ga-4 pa-4">
+    <div
+      v-if="title || slots.actions"
+      class="d-flex flex-wrap align-center justify-space-between ga-4 pa-4"
+    >
       <div class="d-flex align-center ga-3">
         <span class="text-subtitle-1 font-weight-bold text-uppercase">{{ title }}</span>
         <v-chip v-if="report" label size="small" variant="tonal" class="font-weight-medium">
@@ -60,94 +66,105 @@ function cellAlign(column) {
       <slot name="actions" />
     </div>
 
-    <div class="report-table__wrapper">
-      <v-progress-linear v-if="loading" indeterminate color="primary" height="2" absolute />
-
-      <v-table class="report-table" :class="{ 'report-table--loading': loading }">
-        <thead>
-          <tr>
-            <th
-              v-for="column in columns"
-              :key="column.key"
-              class="text-caption text-medium-emphasis"
-              :class="cellAlign(column)"
-            >
-              {{ column.label }}
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr v-for="(row, index) in rows" :key="idKey ? row[idKey] : index">
-            <td v-for="column in columns" :key="column.key" :class="cellAlign(column)">
-              <slot :name="`cell-${column.key}`" :value="row[column.key]" :row="row" :column="column">
-                <div v-if="column.type === 'list'" class="d-flex flex-column py-2 text-caption text-medium-emphasis">
-                  <span v-for="(item, i) in row[column.key] ?? []" :key="i">{{ item }}</span>
-                </div>
-
-                <v-chip
-                  v-else-if="column.type === 'enum'"
-                  label
-                  size="small"
-                  variant="tonal"
-                  :color="enumOption(column, row[column.key]).color"
-                  class="font-weight-medium"
-                >
-                  <span class="report-table__dot mr-2" />
-                  {{ enumOption(column, row[column.key]).label }}
-                </v-chip>
-
-                <span v-else class="text-body-2">
-                  {{ formatReportValue(row[column.key], column.type) }}
-                </span>
-              </slot>
-            </td>
-          </tr>
-
-          <tr v-if="report && !rows.length">
-            <td :colspan="columns.length || 1" class="text-center text-body-2 text-medium-emphasis py-8">
-              {{ emptyText }}
-            </td>
-          </tr>
-        </tbody>
-      </v-table>
-    </div>
-
-    <v-divider />
-
-    <div class="d-flex flex-wrap align-center justify-space-between ga-4 px-4 py-3">
-      <span class="text-caption text-medium-emphasis">
-        Exibindo {{ pagination.from }}–{{ pagination.to }} de {{ pagination.total }} {{ itemsLabel }}
+    <!-- Nothing fed to the component: the report for this section isn't implemented yet. -->
+    <div v-if="!report && !loading" class="d-flex flex-column align-center text-center px-4 py-10">
+      <v-icon size="40" color="medium-emphasis" class="mb-3">mdi-file-chart-outline</v-icon>
+      <span class="text-body-1 font-weight-medium mb-1">Relatório não implementado</span>
+      <span class="text-body-2 text-medium-emphasis">
+        Ainda não há um relatório configurado para esta seção.
       </span>
-
-      <div class="d-flex align-center ga-2">
-        <span class="text-caption text-medium-emphasis mr-2">
-          Página {{ pagination.current }} de {{ pagination.totalPages }}
-        </span>
-        <v-btn
-          icon="mdi-chevron-left"
-          size="small"
-          variant="outlined"
-          rounded="lg"
-          density="comfortable"
-          class="report-table__page-btn"
-          aria-label="Página anterior"
-          :disabled="loading || pagination.current <= 1"
-          @click="page = pagination.current - 1"
-        />
-        <v-btn
-          icon="mdi-chevron-right"
-          size="small"
-          variant="outlined"
-          rounded="lg"
-          density="comfortable"
-          class="report-table__page-btn"
-          aria-label="Próxima página"
-          :disabled="loading || pagination.current >= pagination.totalPages"
-          @click="page = pagination.current + 1"
-        />
-      </div>
     </div>
+
+    <template v-else>
+      <div class="report-table__wrapper">
+        <v-progress-linear v-if="loading" indeterminate color="primary" height="2" absolute />
+
+        <v-table class="report-table" :class="{ 'report-table--loading': loading }">
+          <thead>
+            <tr>
+              <th
+                v-for="column in columns"
+                :key="column.key"
+                class="text-caption text-medium-emphasis"
+                :class="cellAlign(column)"
+              >
+                {{ column.label }}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr v-for="(row, index) in rows" :key="idKey ? row[idKey] : index">
+              <td v-for="column in columns" :key="column.key" :class="cellAlign(column)">
+                <slot :name="`cell-${column.key}`" :value="row[column.key]" :row="row" :column="column">
+                  <div v-if="column.type === 'list'" class="d-flex flex-column py-2 text-caption text-medium-emphasis">
+                    <span v-for="(item, i) in row[column.key] ?? []" :key="i">{{ item }}</span>
+                  </div>
+
+                  <v-chip
+                    v-else-if="column.type === 'enum'"
+                    label
+                    size="small"
+                    variant="tonal"
+                    :color="enumOption(column, row[column.key]).color"
+                    class="font-weight-medium"
+                  >
+                    <span class="report-table__dot mr-2" />
+                    {{ enumOption(column, row[column.key]).label }}
+                  </v-chip>
+
+                  <span v-else class="text-body-2">
+                    {{ formatReportValue(row[column.key], column.type) }}
+                  </span>
+                </slot>
+              </td>
+            </tr>
+
+            <tr v-if="report && !rows.length">
+              <td :colspan="columns.length || 1" class="text-center text-body-2 text-medium-emphasis py-8">
+                {{ emptyText }}
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
+      </div>
+
+      <v-divider />
+
+      <div class="d-flex flex-wrap align-center justify-space-between ga-4 px-4 py-3">
+        <span class="text-caption text-medium-emphasis">
+          Exibindo {{ pagination.from }}–{{ pagination.to }} de {{ pagination.total }} {{ itemsLabel }}
+        </span>
+
+        <div class="d-flex align-center ga-2">
+          <span class="text-caption text-medium-emphasis mr-2">
+            Página {{ pagination.current }} de {{ pagination.totalPages }}
+          </span>
+          <v-btn
+            icon="mdi-chevron-left"
+            size="small"
+            variant="outlined"
+            rounded="lg"
+            density="comfortable"
+            class="report-table__page-btn"
+            aria-label="Página anterior"
+            :disabled="loading || pagination.current <= 1"
+            @click="page = pagination.current - 1"
+          />
+          <v-btn
+            icon="mdi-chevron-right"
+            size="small"
+            variant="outlined"
+            rounded="lg"
+            density="comfortable"
+            class="report-table__page-btn"
+            aria-label="Próxima página"
+            :disabled="loading || pagination.current >= pagination.totalPages"
+            @click="page = pagination.current + 1"
+          />
+        </div>
+      </div>
+    </template>
   </v-card>
 </template>
 

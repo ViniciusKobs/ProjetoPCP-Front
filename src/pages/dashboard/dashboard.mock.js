@@ -33,18 +33,3 @@ export const ORDER_STATUS = {
   1: { label: 'Em andamento', color: 'warning' },
   2: { label: 'Concluído', color: 'success' },
 }
-
-/** Status filter value meaning "no filter". (`null` would show as an empty select in Vuetify.) */
-export const ALL_STATUSES = 'all'
-
-/** Status filter items. */
-export const ORDER_STATUS_FILTERS = [
-  { title: 'Todos', value: ALL_STATUSES },
-  ...Object.entries(ORDER_STATUS).map(([value, { label, color }]) => ({
-    title: label,
-    value: Number(value),
-    color,
-  })),
-]
-
-export const ORDERS_PAGE_SIZE = 10

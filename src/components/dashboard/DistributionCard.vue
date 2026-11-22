@@ -8,6 +8,8 @@ defineProps({
   subtitle: { type: String, default: '' },
   options: { type: Array, required: true },
   selectWidth: { type: [String, Number], default: 144 },
+  /** Hide the title/selector bar (e.g. while there's no report to filter). */
+  hideHeader: { type: Boolean, default: false },
 })
 
 const selected = defineModel({ type: [String, Number] })
@@ -15,24 +17,26 @@ const selected = defineModel({ type: [String, Number] })
 
 <template>
   <v-card flat border rounded="lg" class="fill-height">
-    <div class="d-flex align-start justify-space-between ga-4 pa-4 pb-3">
-      <div>
-        <div class="text-subtitle-1 font-weight-bold">{{ title }}</div>
-        <div v-if="subtitle" class="text-caption text-medium-emphasis">{{ subtitle }}</div>
+    <template v-if="!hideHeader">
+      <div class="d-flex align-start justify-space-between ga-4 pa-4 pb-3">
+        <div>
+          <div class="text-subtitle-1 font-weight-bold">{{ title }}</div>
+          <div v-if="subtitle" class="text-caption text-medium-emphasis">{{ subtitle }}</div>
+        </div>
+
+        <v-select
+          v-model="selected"
+          :items="options"
+          :style="{ width: `${selectWidth}px` }"
+          variant="outlined"
+          density="compact"
+          hide-details
+          class="flex-grow-0 flex-shrink-0"
+        />
       </div>
 
-      <v-select
-        v-model="selected"
-        :items="options"
-        :style="{ width: `${selectWidth}px` }"
-        variant="outlined"
-        density="compact"
-        hide-details
-        class="flex-grow-0 flex-shrink-0"
-      />
-    </div>
-
-    <v-divider class="mx-4" />
+      <v-divider class="mx-4" />
+    </template>
 
     <div class="pa-4">
       <slot />
