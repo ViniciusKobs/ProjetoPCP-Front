@@ -1,12 +1,13 @@
 <script setup>
 import { ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { authService } from '../../services/auth.service'
 import { useAuthStore } from '../../stores/auth.store'
 import { validators } from '../../utils/validators'
 import { DEFAULT_ROUTE_AFTER_LOGIN } from '../../constants'
 
 const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
 
 const email = ref('')
@@ -37,9 +38,7 @@ async function onSubmit(event) {
     authStore.setSession(user)
     // The success toast is shown automatically from `user.info` by the API interceptor.
 
-    // TODO: replace with router.push(nextRoute) once the destination screens exist.
-    const nextRoute = getRedirectPath()
-    console.log('[login] next route:', nextRoute)
+    await router.replace(getRedirectPath())
   } catch {
     // The error toast is already shown by the API interceptor.
   } finally {
