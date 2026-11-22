@@ -1,51 +1,40 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import DistributionCard from '../../components/dashboard/DistributionCard.vue'
 import PieChart from '../../components/charts/PieChart.vue'
 import ChartLegend from '../../components/charts/ChartLegend.vue'
+import ReportTableCard from '../../components/reports/ReportTableCard.vue'
+import { useLatestRequest } from '../../composables/useLatestRequest'
 import { reportsService } from '../../services/reports.service'
 import { monthRange, yearRange } from '../../utils/dates'
 import { toChartSlices } from '../../utils/reports'
-import { MONTHS, MONTH_OPTIONS, YEAR_OPTIONS } from './dashboard.mock'
+import {
+  MONTHS,
+  MONTH_OPTIONS,
+  YEAR_OPTIONS,
+  ORDER_STATUS,
+  ORDER_STATUS_FILTERS,
+  ORDERS_PAGE_SIZE,
+  ALL_STATUSES,
+} from './dashboard.mock'
+
+// --- Charts -----------------------------------------------------------------
 
 const today = new Date()
 const selectedMonth = ref(today.getMonth()) // 0-based
 const selectedYear = ref(today.getFullYear())
 
-const monthChart = createChartState()
-const yearChart = createChartState()
-
-function createChartState() {
-  return reactive({ data: null, loading: false, error: false, requestId: 0 })
-}
-
-/**
- * Fetch one chart's data. Each call bumps `requestId`, so if the user changes
- * the filter again before a response arrives, the stale response is ignored.
- */
-async function loadChart(chart, range) {
-  const requestId = ++chart.requestId
-  chart.loading = true
-  chart.error = false
-  try {
-    const data = await reportsService.getSalesChart(range)
-    if (requestId === chart.requestId) chart.data = data
-  } catch {
-    // The api interceptor already shows a toast with the error.
-    if (requestId === chart.requestId) chart.error = true
-  } finally {
-    if (requestId === chart.requestId) chart.loading = false
-  }
-}
+const monthChart = useLatestRequest(reportsService.getSalesChart)
+const yearChart = useLatestRequest(reportsService.getSalesChart)
 
 // Month card depends on both dropdowns; year card only on the year dropdown.
 // `immediate` fires both requests when the page loads.
 watch(
   [selectedMonth, selectedYear],
-  ([month, year]) => loadChart(monthChart, monthRange(year, month)),
+  ([month, year]) => monthChart.load(monthRange(year, month)),
   { immediate: true },
 )
-watch(selectedYear, (year) => loadChart(yearChart, yearRange(year)), { immediate: true })
+watch(selectedYear, (year) => yearChart.load(yearRange(year)), { immediate: true })
 
 const cards = computed(() => [
   {
@@ -67,6 +56,29 @@ const cards = computed(() => [
     slices: toChartSlices(yearChart.data),
   },
 ])
+
+// --- Orders table -----------------------------------------------------------
+
+const orders = useLatestRequest(reportsService.getOrdersTable)
+const ordersPage = ref(1)
+const ordersStatus = ref(ALL_STATUSES)
+
+function loadOrders() {
+  const status = ordersStatus.value
+  orders.load({
+    page: ordersPage.value,
+    limit: ORDERS_PAGE_SIZE,
+    ...(status !== ALL_STATUSES && { status }),
+  })
+}
+
+watch(ordersPage, loadOrders, { immediate: true })
+
+// A new filter starts again from the first page (the page watcher then loads).
+watch(ordersStatus, () => {
+  if (ordersPage.value !== 1) ordersPage.value = 1
+  else loadOrders()
+})
 </script>
 
 <template>
@@ -110,6 +122,50 @@ const cards = computed(() => [
           </div>
         </DistributionCard>
       </v-col>
+
+      <v-col cols="12">
+        <ReportTableCard
+          v-model:page="ordersPage"
+          :report="orders.data"
+          :loading="orders.loading"
+          :enums="{ status: ORDER_STATUS }"
+          fallback-title="Pedidos"
+          items-label="pedidos"
+          empty-text="Nenhum pedido encontrado."
+        >
+          <template #actions>
+            <div class="d-flex align-center ga-3">
+              <span class="text-body-2 text-medium-emphasis">Filtrar por:</span>
+              <v-select
+                v-model="ordersStatus"
+                :items="ORDER_STATUS_FILTERS"
+                variant="outlined"
+                density="compact"
+                hide-details
+                class="orders-filter"
+              >
+                <!-- Vuetify 4: `item` is the original option object ({ title, value, color }). -->
+                <template #selection="{ item }">
+                  <span v-if="item.color" class="status-dot mr-2" :class="`bg-${item.color}`" />
+                  {{ item.title }}
+                </template>
+                <template #item="{ item, props }">
+                  <v-list-item v-bind="props" :title="undefined">
+                    <div class="d-flex align-center">
+                      <span v-if="item.color" class="status-dot mr-2" :class="`bg-${item.color}`" />
+                      {{ item.title }}
+                    </div>
+                  </v-list-item>
+                </template>
+              </v-select>
+            </div>
+          </template>
+
+          <template #cell-product="{ value }">
+            <span class="text-body-2 font-weight-bold">{{ value }}</span>
+          </template>
+        </ReportTableCard>
+      </v-col>
     </v-row>
   </div>
 </template>
@@ -134,5 +190,18 @@ const cards = computed(() => [
 .chart-legend {
   flex: 1 1 0;
   min-width: 0;
+}
+
+.orders-filter {
+  width: 180px;
+  flex: 0 0 auto;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 </style>

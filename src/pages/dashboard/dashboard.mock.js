@@ -1,4 +1,4 @@
-// Static options for the dashboard filters.
+// Static options and enum labels for the dashboard (page-specific, not from the API).
 
 export const MONTHS = [
   'Janeiro',
@@ -26,3 +26,25 @@ export const YEAR_OPTIONS = Array.from(
   { length: new Date().getFullYear() - FIRST_YEAR + 1 },
   (_, i) => FIRST_YEAR + i,
 )
+
+/** Order status enum (`status` column of the orders table): label + theme color. */
+export const ORDER_STATUS = {
+  0: { label: 'Não iniciado', color: 'error' },
+  1: { label: 'Em andamento', color: 'warning' },
+  2: { label: 'Concluído', color: 'success' },
+}
+
+/** Status filter value meaning "no filter". (`null` would show as an empty select in Vuetify.) */
+export const ALL_STATUSES = 'all'
+
+/** Status filter items. */
+export const ORDER_STATUS_FILTERS = [
+  { title: 'Todos', value: ALL_STATUSES },
+  ...Object.entries(ORDER_STATUS).map(([value, { label, color }]) => ({
+    title: label,
+    value: Number(value),
+    color,
+  })),
+]
+
+export const ORDERS_PAGE_SIZE = 10
