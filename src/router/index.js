@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { authRoutes } from './routes/auth.routes'
 import { dashboardRoutes } from './routes/dashboard.routes'
+import { ordersRoutes } from './routes/orders.routes'
 import { authGuard } from '../middleware/auth.guard'
 
 const routes = [
@@ -15,6 +16,7 @@ const routes = [
     meta: { requiresAuth: true },
     children: [
       ...dashboardRoutes,
+      ...ordersRoutes,
     ],
   },
   {

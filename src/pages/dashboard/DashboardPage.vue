@@ -3,13 +3,16 @@ import { computed, ref } from 'vue'
 import DistributionCard from '../../components/dashboard/DistributionCard.vue'
 import ReportPieChart from '../../components/reports/ReportPieChart.vue'
 import ReportTableCard from '../../components/reports/ReportTableCard.vue'
-import { MONTHS, MONTH_OPTIONS, YEAR_OPTIONS, ORDER_STATUS } from './dashboard.mock'
+import { MONTHS, MONTH_OPTIONS, YEAR_OPTIONS } from './dashboard.mock'
+import { ORDER_STATUS } from '../../constants/orders'
 
 // --- Charts -----------------------------------------------------------------
 // TODO: feed each card's ReportPieChart once the backend route exists:
 //   month card -> reportsService.getSalesChart(monthRange(selectedYear, selectedMonth))
 //   year card  -> reportsService.getSalesChart(yearRange(selectedYear))
 // (load them with useLatestRequest so stale responses are ignored)
+// TODO: check the response format after integrating with the backend
+// (assumed: chart report, see src/utils/reports.js).
 
 const today = new Date()
 const selectedMonth = ref(today.getMonth()) // 0-based
@@ -59,7 +62,8 @@ const cards = computed(() => [
       </v-col>
 
       <v-col cols="12">
-        <!-- TODO: feed `report` from reportsService.getOrdersTable once the backend route exists. -->
+        <!-- TODO: feed `report` from reportsService.getOrdersTable once the backend route exists,
+             and check the response format after integrating with the backend (assumed: table report, see src/utils/reports.js). -->
         <ReportTableCard
           :enums="{ status: ORDER_STATUS }"
           items-label="pedidos"

@@ -26,10 +26,3 @@ export const YEAR_OPTIONS = Array.from(
   { length: new Date().getFullYear() - FIRST_YEAR + 1 },
   (_, i) => FIRST_YEAR + i,
 )
-
-/** Order status enum (`status` column of the orders table): label + theme color. */
-export const ORDER_STATUS = {
-  0: { label: 'Não iniciado', color: 'error' },
-  1: { label: 'Em andamento', color: 'warning' },
-  2: { label: 'Concluído', color: 'success' },
-}

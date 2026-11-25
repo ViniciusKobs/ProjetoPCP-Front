@@ -1,10 +1,21 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import ReportFiltersDialog from './ReportFiltersDialog.vue'
 import { formatReportValue, rowIdKey, toTableRows, visibleColumns } from '../../utils/reports'
+import { countActiveFilters } from '../../utils/filters'
 
 /**
  * Card that renders a table report (see src/utils/reports.js for the format):
- * title + total, a slot for filters, the table and a pagination footer.
+ * title + total, the table's own actions, a "Filtros" button, the table and a
+ * pagination footer.
+ *
+ * - Slot `actions`: table-specific buttons (e.g. "+ Novo pedido"), shown to the
+ *   left of "Filtros".
+ * - `@refresh`: when listened to, a refresh button shows to the right of
+ *   "Filtros"; clicking it emits `refresh` so the page reloads the data.
+ * - Prop `filters`: filter config (see src/utils/filters.js). Without it, the
+ *   "Filtros" button is hidden. Applied values come out through
+ *   `v-model:filter-values`.
  *
  * Cells are rendered by column type. To customize one column, use the slot
  * `cell-<colKey>` ({ value, row, column }).
@@ -24,9 +35,19 @@ const props = defineProps({
    */
   enums: { type: Object, default: () => ({}) },
   emptyText: { type: String, default: 'Nenhum registro encontrado.' },
+  /** Filter fields for the "Filtros" dialog; null/empty hides the button. */
+  filters: { type: Array, default: null },
+  /** `@refresh` listener; declared as a prop so the button only shows when there is one. */
+  onRefresh: { type: Function, default: null },
 })
 
 const page = defineModel('page', { type: Number, default: 1 })
+const filterValues = defineModel('filterValues', { type: Object, default: () => ({}) })
+
+const filtersOpen = ref(false)
+const hasFilters = computed(() => !!props.filters?.length)
+const hasRefresh = computed(() => !!props.onRefresh)
+const activeFilters = computed(() => countActiveFilters(filterValues.value))
 
 const columns = computed(() => visibleColumns(props.report))
 const rows = computed(() => toTableRows(props.report))
@@ -54,7 +75,7 @@ function cellAlign(column) {
 <template>
   <v-card flat border rounded="lg">
     <div
-      v-if="title || slots.actions"
+      v-if="title || slots.actions || hasFilters || hasRefresh"
       class="d-flex flex-wrap align-center justify-space-between ga-4 pa-4"
     >
       <div class="d-flex align-center ga-3">
@@ -63,8 +84,49 @@ function cellAlign(column) {
           {{ pagination.total }}
         </v-chip>
       </div>
-      <slot name="actions" />
+
+      <div v-if="slots.actions || hasFilters || hasRefresh" class="d-flex flex-wrap align-center ga-2">
+        <slot name="actions" />
+
+        <v-btn
+          v-if="hasFilters"
+          variant="outlined"
+          rounded="lg"
+          class="text-none report-table__filter-btn"
+          prepend-icon="mdi-filter-variant"
+          @click="filtersOpen = true"
+        >
+          Filtros
+          <v-chip
+            v-if="activeFilters"
+            size="x-small"
+            color="primary"
+            variant="flat"
+            class="ml-2 font-weight-bold"
+          >
+            {{ activeFilters }}
+          </v-chip>
+        </v-btn>
+
+        <v-btn
+          v-if="hasRefresh"
+          icon="mdi-refresh"
+          variant="outlined"
+          rounded="lg"
+          class="report-table__filter-btn report-table__refresh-btn"
+          aria-label="Atualizar"
+          :disabled="loading"
+          @click="onRefresh()"
+        />
+      </div>
     </div>
+
+    <ReportFiltersDialog
+      v-if="hasFilters"
+      v-model:open="filtersOpen"
+      v-model:values="filterValues"
+      :fields="filters"
+    />
 
     <!-- Nothing fed to the component: the report for this section isn't implemented yet. -->
     <div v-if="!report && !loading" class="d-flex flex-column align-center text-center px-4 py-10">
@@ -195,7 +257,14 @@ function cellAlign(column) {
   background-color: currentColor;
 }
 
-.report-table__page-btn {
+/* Same height as the text buttons beside it (icon buttons are taller by default). */
+.report-table__refresh-btn {
+  width: var(--v-btn-height) !important;
+  height: var(--v-btn-height) !important;
+}
+
+.report-table__page-btn,
+.report-table__filter-btn {
   border-color: rgba(var(--v-border-color), var(--v-border-opacity));
 }
 </style>

@@ -7,6 +7,7 @@ export const NAV_SECTIONS = [
     title: 'Principal',
     items: [
       { title: 'Visão geral', icon: 'mdi-view-grid-outline', to: '/dashboard' },
+      { title: 'Pedidos', icon: 'mdi-clipboard-text-outline', to: '/orders' },
     ],
   },
 ]
