@@ -17,6 +17,13 @@ import { countActiveFilters } from '../../utils/filters'
  *   "Filtros" button is hidden. Applied values come out through
  *   `v-model:filter-values`.
  *
+ * - Prop `rowActions`: small icon buttons in an "Ações" column at the end of
+ *   each row (the column is hidden without them). Each action:
+ *     { icon, color?, label?, callback: (row) => any, hidden?: (row) => boolean }
+ *   `callback` gets the clicked row as { [colKey]: value } (hidden columns
+ *   included, e.g. the uuid). If it returns a promise (e.g. a delete request),
+ *   that button shows a spinner until it settles. `label` is the tooltip.
+ *
  * Cells are rendered by column type. To customize one column, use the slot
  * `cell-<colKey>` ({ value, row, column }).
  *
@@ -39,6 +46,8 @@ const props = defineProps({
   filters: { type: Array, default: null },
   /** `@refresh` listener; declared as a prop so the button only shows when there is one. */
   onRefresh: { type: Function, default: null },
+  /** Buttons of the "Ações" column (see above); null/empty hides the column. */
+  rowActions: { type: Array, default: null },
 })
 
 const page = defineModel('page', { type: Number, default: 1 })
@@ -62,6 +71,29 @@ const pagination = computed(() => {
   const to = Math.min(current * limit, total)
   return { total, current, totalPages, from, to }
 })
+
+const hasRowActions = computed(() => !!props.rowActions?.length)
+const columnCount = computed(() => columns.value.length + (hasRowActions.value ? 1 : 0))
+
+function visibleRowActions(row) {
+  return props.rowActions.filter((action) => !action.hidden?.(row))
+}
+
+/** Row + action currently running an async callback: `${rowKey}:${actionIndex}`. */
+const runningActions = ref(new Set())
+
+async function runRowAction(action, row, rowKey, actionIndex) {
+  const id = `${rowKey}:${actionIndex}`
+  if (runningActions.value.has(id)) return
+  runningActions.value.add(id)
+  try {
+    await action.callback(row)
+  } catch {
+    // Request errors are already shown as a toast by the api interceptor.
+  } finally {
+    runningActions.value.delete(id)
+  }
+}
 
 function enumOption(column, value) {
   return props.enums[column.key]?.[value] ?? { label: String(value ?? '—'), color: 'grey' }
@@ -152,6 +184,7 @@ function cellAlign(column) {
               >
                 {{ column.label }}
               </th>
+              <th v-if="hasRowActions" class="text-caption text-medium-emphasis text-end">Ações</th>
             </tr>
           </thead>
 
@@ -180,10 +213,30 @@ function cellAlign(column) {
                   </span>
                 </slot>
               </td>
+
+              <td v-if="hasRowActions" class="text-end report-table__actions">
+                <template v-for="(action, i) in visibleRowActions(row)" :key="i">
+                  <v-tooltip :text="action.label" :disabled="!action.label" location="top">
+                    <template #activator="{ props: tooltipProps }">
+                      <v-btn
+                        v-bind="tooltipProps"
+                        :icon="action.icon"
+                        :color="action.color"
+                        :aria-label="action.label"
+                        :loading="runningActions.has(`${idKey ? row[idKey] : index}:${i}`)"
+                        variant="text"
+                        size="small"
+                        density="comfortable"
+                        @click="runRowAction(action, row, idKey ? row[idKey] : index, i)"
+                      />
+                    </template>
+                  </v-tooltip>
+                </template>
+              </td>
             </tr>
 
             <tr v-if="report && !rows.length">
-              <td :colspan="columns.length || 1" class="text-center text-body-2 text-medium-emphasis py-8">
+              <td :colspan="columnCount || 1" class="text-center text-body-2 text-medium-emphasis py-8">
                 {{ emptyText }}
               </td>
             </tr>
@@ -231,6 +284,10 @@ function cellAlign(column) {
 </template>
 
 <style scoped>
+.report-table__actions {
+  white-space: nowrap;
+}
+
 .report-table__wrapper {
   position: relative;
 }

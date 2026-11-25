@@ -4,8 +4,7 @@ export const ordersService = {
   /**
    * Orders table for the Pedidos page, paginated: GET /orders.
    * TODO: confirm the query param names with the backend.
-   * @param {{ page: number, limit: number, status?: number[], client?: string, product?: string, deadline_until?: string }} params
-   *   filters are optional; omit one to not filter by it (deadline_until as YYYY-MM-DD, inclusive)
+   * @param {{ page: number, limit: number }} params - plus the page's filters, if any
    * @returns {Promise<{ title, header, table, pagination }>} see src/utils/reports.js for the format
    */
   async getOrders(params) {

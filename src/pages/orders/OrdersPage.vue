@@ -18,6 +18,13 @@ const table = useReportTable({ fetch: ordersService.getOrders, filters: ORDER_FI
 
 /** "Novo pedido" modal. */
 const createOpen = ref(false)
+
+/**
+ * Buttons of the table's "Ações" column; each callback gets the clicked row.
+ * Format: { icon, color?, label?, callback: (row) => any, hidden?: (row) => boolean }
+ * (see ReportTableCard). While empty, the column is hidden.
+ */
+const rowActions = []
 </script>
 
 <template>
@@ -31,6 +38,7 @@ const createOpen = ref(false)
       :report="table.data"
       :loading="table.loading"
       :enums="{ status: ORDER_STATUS }"
+      :row-actions="rowActions"
       items-label="pedidos"
       empty-text="Nenhum pedido encontrado."
       @update:page="table.changePage"
