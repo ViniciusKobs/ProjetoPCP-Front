@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import PageHeader from '../../components/layout/PageHeader.vue'
 import DistributionCard from '../../components/dashboard/DistributionCard.vue'
 import ReportPieChart from '../../components/reports/ReportPieChart.vue'
 import ReportTableCard from '../../components/reports/ReportTableCard.vue'
@@ -40,12 +41,10 @@ const cards = computed(() => [
 
 <template>
   <div>
-    <div class="mb-10">
-      <h1 class="text-h4 font-weight-bold mb-1">Visão Geral</h1>
-      <p class="text-body-2 text-medium-emphasis">
-        Acompanhe o desempenho financeiro e os pedidos da sua produção em um só lugar.
-      </p>
-    </div>
+    <PageHeader
+      title="Visão Geral"
+      description="Acompanhe o desempenho financeiro e os pedidos da sua produção em um só lugar."
+    />
 
     <v-row>
       <v-col v-for="card in cards" :key="card.key" cols="12" md="6">

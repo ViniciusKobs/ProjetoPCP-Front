@@ -22,6 +22,17 @@ function mockSearch({ search = '', limit = 20 } = {}) {
 
 export const productsService = {
   /**
+   * Products table, paginated: GET /products.
+   * TODO: confirm the query param names with the backend.
+   * @param {{ page: number, limit: number }} params - plus the page's filters, if any
+   * @returns {Promise<{ title, header, table, pagination }>} see src/utils/reports.js for the format
+   */
+  async getProducts(params) {
+    const { data } = await api.get('/products', { params })
+    return data
+  },
+
+  /**
    * Products matching a search, for select fields (e.g. the order form's "Produto").
    * TODO: confirm the route and query params with the backend.
    * @param {{ search?: string, limit?: number }} params
