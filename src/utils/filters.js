@@ -6,7 +6,9 @@
 //
 // Fields use the shared field format (src/utils/fields.js); `key` is the
 // query parameter name. Empty values (null, '', [], false) mean "no filter"
-// and are left out of the request params.
+// and are left out of the request params. Multiple values (multiple selects,
+// checkbox groups) are sent as one comma-separated param
+// (?status=pendente,atendido); the backend splits them.
 
 import { defaultFieldValues, isEmptyValue } from './fields'
 
@@ -18,7 +20,11 @@ export function countActiveFilters(values = {}) {
   return Object.values(values).filter((value) => !isEmptyValue(value)).length
 }
 
-/** Values without the empty ones, ready to send as request params. */
+/** Values without the empty ones, ready to send as request params (arrays joined with commas). */
 export function toFilterParams(values = {}) {
-  return Object.fromEntries(Object.entries(values).filter(([, value]) => !isEmptyValue(value)))
+  return Object.fromEntries(
+    Object.entries(values)
+      .filter(([, value]) => !isEmptyValue(value))
+      .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : value]),
+  )
 }
