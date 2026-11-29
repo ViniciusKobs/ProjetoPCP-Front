@@ -16,6 +16,8 @@ import { formatReportValue } from '../../utils/reports'
  *   tables do; 'enum' values are shown as chips using `enums`. `cols` is the
  *   width on md+ screens (12 = full row, default 6).
  * - Prop `enums`: same format as ReportTableCard's, per field key.
+ * - Default slot ({ record }): extra content below the fields (e.g. a related
+ *   table), shown once the record has loaded.
  *
  * @example
  * <DetailsDialog
@@ -73,22 +75,26 @@ function enumOption(field, value) {
           <v-progress-circular indeterminate color="primary" />
         </div>
 
-        <v-row v-else-if="record" dense>
-          <v-col v-for="field in fields" :key="field.key" cols="12" :md="field.cols ?? 6">
-            <div class="text-caption text-medium-emphasis mb-1">{{ field.label }}</div>
-            <v-chip
-              v-if="field.type === 'enum'"
-              label
-              size="small"
-              variant="tonal"
-              :color="enumOption(field, record[field.key]).color"
-              class="font-weight-medium"
-            >
-              {{ enumOption(field, record[field.key]).label }}
-            </v-chip>
-            <div v-else class="text-body-2">{{ formatReportValue(record[field.key], field.type) }}</div>
-          </v-col>
-        </v-row>
+        <template v-else-if="record">
+          <v-row dense>
+            <v-col v-for="field in fields" :key="field.key" cols="12" :md="field.cols ?? 6">
+              <div class="text-caption text-medium-emphasis mb-1">{{ field.label }}</div>
+              <v-chip
+                v-if="field.type === 'enum'"
+                label
+                size="small"
+                variant="tonal"
+                :color="enumOption(field, record[field.key]).color"
+                class="font-weight-medium"
+              >
+                {{ enumOption(field, record[field.key]).label }}
+              </v-chip>
+              <div v-else class="text-body-2">{{ formatReportValue(record[field.key], field.type) }}</div>
+            </v-col>
+          </v-row>
+
+          <slot :record="record" />
+        </template>
       </v-card-text>
     </v-card>
   </v-dialog>
