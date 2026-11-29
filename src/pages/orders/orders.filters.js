@@ -11,11 +11,7 @@
 
 import { ORDER_PRIORITY_LABELS, ORDER_STATUS } from '../../constants/orders'
 import { productsService } from '../../services/products.service'
-
-/** [{ label, value }] for a select, from an enum map like ORDER_STATUS. */
-function enumOptions(enumMap) {
-  return Object.entries(enumMap).map(([value, { label }]) => ({ label, value }))
-}
+import { enumOptions } from '../../utils/filters'
 
 export const ORDER_FILTERS = [
   {

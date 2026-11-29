@@ -15,6 +15,14 @@ import { defaultFieldValues, isEmptyValue } from './fields'
 /** Initial values for every filter: { [key]: value }. */
 export const defaultFilterValues = defaultFieldValues
 
+/**
+ * [{ label, value }] for a select, from an enum map like ORDER_STATUS
+ * ({ value: { label, color } }); the values are the map's keys.
+ */
+export function enumOptions(enumMap) {
+  return Object.entries(enumMap).map(([value, { label }]) => ({ label, value }))
+}
+
 /** Number of fields with a value, for the badge on the "Filtros" button. */
 export function countActiveFilters(values = {}) {
   return Object.values(values).filter((value) => !isEmptyValue(value)).length
