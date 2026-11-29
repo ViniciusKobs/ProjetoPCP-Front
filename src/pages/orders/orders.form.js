@@ -75,3 +75,15 @@ export const ORDER_FORM_FIELDS = [
     type: 'text',
   },
 ]
+
+// Fields of the "Editar pedido" modal. The backend only lets an order's
+// priority change (PUT /order/{id}/priority, body key `priority`).
+export const ORDER_EDIT_FIELDS = [
+  {
+    key: 'priority',
+    label: 'Prioridade',
+    type: 'select',
+    required: true,
+    options: ORDER_PRIORITY_OPTIONS,
+  },
+]

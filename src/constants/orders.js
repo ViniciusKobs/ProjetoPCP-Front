@@ -22,6 +22,13 @@ export const ORDER_PRIORITY_OPTIONS = [
   { label: 'Alta', value: ORDER_PRIORITY.HIGH },
 ]
 
+/** ORDER_PRIORITY value for each priority name the backend answers with (`prioridade` column). */
+export const ORDER_PRIORITY_BY_NAME = {
+  baixa: ORDER_PRIORITY.LOW,
+  normal: ORDER_PRIORITY.NORMAL,
+  alta: ORDER_PRIORITY.HIGH,
+}
+
 /** Order priority enum (`prioridade` column of order tables), as sent by the backend. */
 export const ORDER_PRIORITY_LABELS = {
   baixa: { label: 'Baixa', color: 'grey' },

@@ -14,6 +14,27 @@ export const ordersService = {
   },
 
   /**
+   * One order: GET /order/{id}.
+   * @param {string} id - order uuid
+   * @returns {Promise<object>} the order's columns, same keys as the orders table
+   *   (numero, cliente_id, produto_codigo, quantidade, data_pedido, data_entrega, prioridade, status, ...)
+   */
+  async getOrder(id) {
+    const { data } = await api.get(`/order/${id}`, { silent: true })
+    return data.data
+  },
+
+  /**
+   * Change an order's priority: PUT /order/{id}/priority.
+   * @param {string} id - order uuid
+   * @param {number} priority - see ORDER_PRIORITY
+   */
+  async updatePriority(id, priority) {
+    const { data } = await api.put(`/order/${id}/priority`, { priority })
+    return data
+  },
+
+  /**
    * Create an order and its production order: POST /order/. `status` is set by the backend,
    * and so are both numbers when `code` / `production_order_code` are left out.
    * @param {{

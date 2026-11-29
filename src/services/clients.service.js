@@ -15,4 +15,14 @@ export const clientsService = {
       .filter((client) => client.nome.toLowerCase().includes(term))
       .slice(0, limit)
   },
+
+  /**
+   * One client: GET /client/{id}.
+   * @param {string} id - client uuid
+   * @returns {Promise<{ id: string, nome: string, email: string | null, telefone: string | null }>}
+   */
+  async getClient(id) {
+    const { data } = await api.get(`/client/${id}`, { silent: true })
+    return data.data
+  },
 }
