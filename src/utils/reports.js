@@ -34,7 +34,8 @@ const percentFormatter = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
 })
 
-const numberFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+// Up to 4 decimals: material quantities per unit can be small (e.g. 0,035 kg).
+const numberFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 })
 
 /**
  * Format a value according to its header `type`, as plain text.
