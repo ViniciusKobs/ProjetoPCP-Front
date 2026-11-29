@@ -1,9 +1,9 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { formatReportValue } from '../../utils/reports'
+import DetailsFields from './DetailsFields.vue'
 
 /**
- * Read-only modal that shows one record as a label/value grid.
+ * Read-only modal that shows one record as a label/value grid (DetailsFields).
  * Each page places its own instance and opens it with `v-model:open`, e.g. from
  * a table row action.
  *
@@ -17,7 +17,7 @@ import { formatReportValue } from '../../utils/reports'
  *   width on md+ screens (12 = full row, default 6).
  * - Prop `enums`: same format as ReportTableCard's, per field key.
  * - Default slot ({ record }): extra content below the fields (e.g. a related
- *   table), shown once the record has loaded.
+ *   table, or another DetailsFields section), shown once the record has loaded.
  *
  * @example
  * <DetailsDialog
@@ -54,10 +54,6 @@ watch(open, async (isOpen) => {
     loading.value = false
   }
 })
-
-function enumOption(field, value) {
-  return props.enums[field.key]?.[value] ?? { label: String(value ?? '—'), color: 'grey' }
-}
 </script>
 
 <template>
@@ -84,22 +80,7 @@ function enumOption(field, value) {
         </div>
 
         <template v-else-if="record">
-          <v-row dense>
-            <v-col v-for="field in fields" :key="field.key" cols="12" :md="field.cols ?? 6">
-              <div class="text-caption text-medium-emphasis mb-1">{{ field.label }}</div>
-              <v-chip
-                v-if="field.type === 'enum'"
-                label
-                size="small"
-                variant="tonal"
-                :color="enumOption(field, record[field.key]).color"
-                class="font-weight-medium"
-              >
-                {{ enumOption(field, record[field.key]).label }}
-              </v-chip>
-              <div v-else class="text-body-2">{{ formatReportValue(record[field.key], field.type) }}</div>
-            </v-col>
-          </v-row>
+          <DetailsFields :fields="fields" :record="record" :enums="enums" />
 
           <slot :record="record" />
         </template>
