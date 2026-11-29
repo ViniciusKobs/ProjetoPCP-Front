@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import ReportFiltersDialog from './ReportFiltersDialog.vue'
 import { formatReportValue, rowIdKey, toTableRows, visibleColumns } from '../../utils/reports'
 import { countActiveFilters } from '../../utils/filters'
+import { nextOrderBy, parseOrderBy } from '../../utils/ordering'
 
 /**
  * Card that renders a table report (see src/utils/reports.js for the format):
@@ -23,6 +24,11 @@ import { countActiveFilters } from '../../utils/filters'
  *   `callback` gets the clicked row as { [colKey]: value } (hidden columns
  *   included, e.g. the uuid). If it returns a promise (e.g. a delete request),
  *   that button shows a spinner until it settles. `label` is the tooltip.
+ *
+ * - Prop `sortable`: column headers become clickable to order the table by
+ *   that column, one at a time; each click cycles asc -> desc -> none. The
+ *   value comes out through `v-model:order-by` ('colKey', '-colKey' or null,
+ *   see src/utils/ordering.js); the page reloads the data with it.
  *
  * Cells are rendered by column type. To customize one column, use the slot
  * `cell-<colKey>` ({ value, row, column }).
@@ -48,10 +54,30 @@ const props = defineProps({
   onRefresh: { type: Function, default: null },
   /** Buttons of the "Ações" column (see above); null/empty hides the column. */
   rowActions: { type: Array, default: null },
+  /** Clickable headers that set `v-model:order-by` (see above). */
+  sortable: { type: Boolean, default: false },
 })
 
 const page = defineModel('page', { type: Number, default: 1 })
 const filterValues = defineModel('filterValues', { type: Object, default: () => ({}) })
+const orderBy = defineModel('orderBy', { type: String, default: null })
+
+const currentOrder = computed(() => parseOrderBy(orderBy.value))
+
+function toggleOrder(column) {
+  if (!props.sortable || props.loading) return
+  orderBy.value = nextOrderBy(orderBy.value, column.key)
+}
+
+/** Direction the column is ordered by, or null. */
+function columnOrder(column) {
+  return currentOrder.value?.key === column.key ? currentOrder.value.direction : null
+}
+
+function ariaSort(column) {
+  if (!props.sortable) return undefined
+  return { asc: 'ascending', desc: 'descending' }[columnOrder(column)] ?? 'none'
+}
 
 const filtersOpen = ref(false)
 const hasFilters = computed(() => !!props.filters?.length)
@@ -182,9 +208,24 @@ function cellAlign(column) {
                 v-for="column in columns"
                 :key="column.key"
                 class="text-caption text-medium-emphasis"
-                :class="cellAlign(column)"
+                :class="[cellAlign(column), { 'report-table__th--sortable': sortable }]"
+                :aria-sort="ariaSort(column)"
+                :tabindex="sortable ? 0 : undefined"
+                @click="toggleOrder(column)"
+                @keydown.enter.prevent="toggleOrder(column)"
+                @keydown.space.prevent="toggleOrder(column)"
               >
-                {{ column.label }}
+                <span class="report-table__th-content">
+                  {{ column.label }}
+                  <v-icon
+                    v-if="sortable"
+                    size="14"
+                    class="report-table__order-icon"
+                    :class="{ 'report-table__order-icon--active': columnOrder(column) }"
+                  >
+                    {{ columnOrder(column) === 'desc' ? 'mdi-arrow-down' : 'mdi-arrow-up' }}
+                  </v-icon>
+                </span>
               </th>
               <th v-if="hasRowActions" class="text-caption text-medium-emphasis text-end">Ações</th>
             </tr>
@@ -304,6 +345,39 @@ function cellAlign(column) {
 .report-table :deep(td),
 .report-table :deep(th) {
   padding-inline: 16px !important;
+}
+
+.report-table__th-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.report-table__th--sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.report-table__th--sortable:hover,
+.report-table__th--sortable:focus-visible {
+  color: rgb(var(--v-theme-on-surface)) !important;
+}
+
+/* Unordered columns show a faint arrow on hover only, as a hint that they can be ordered. */
+.report-table__order-icon {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.report-table__th--sortable:hover .report-table__order-icon,
+.report-table__th--sortable:focus-visible .report-table__order-icon {
+  opacity: 0.4;
+}
+
+.report-table__order-icon--active,
+.report-table__th--sortable:hover .report-table__order-icon--active {
+  opacity: 1;
+  color: rgb(var(--v-theme-primary));
 }
 
 .report-table--loading tbody {
