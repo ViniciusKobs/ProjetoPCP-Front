@@ -1,7 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
-import { fieldRules } from '../../utils/fields'
+import { fieldRules, isEmptyValue } from '../../utils/fields'
 
 /**
  * Renders one input from a field config (format: src/utils/fields.js).
@@ -51,6 +51,26 @@ async function loadOptions(search = '') {
 
 const searchOptions = useDebounceFn(loadOptions, 300)
 
+const focused = ref(false)
+
+/**
+ * Only searches for what the user types. v-autocomplete also writes the
+ * selected option's label into its search text (on select, on blur, and while
+ * unfocused whenever that label changes), and it emits that too; searching for
+ * it would replace the options, change the label, and loop.
+ */
+function onSearch(search) {
+  if (!isRemote.value || !focused.value) return
+  if (search && items.value.some((option) => option.label === search)) return
+  searchOptions(search)
+}
+
+// A value set before the options are loaded (e.g. reopening the filters) would
+// show as the raw value; load the options once so it shows its label.
+onMounted(() => {
+  if (isRemote.value && !isEmptyValue(model.value)) loadOptions()
+})
+
 function onMenu(open) {
   if (open && isRemote.value && !remoteOptions.value.length) loadOptions()
 }
@@ -85,7 +105,8 @@ const items = computed(() => {
     :no-data-text="searching ? 'Buscando...' : 'Nenhum resultado encontrado'"
     clearable
     @update:menu="onMenu"
-    @update:search="isRemote && searchOptions($event)"
+    @update:focused="focused = $event"
+    @update:search="onSearch"
     @update:model-value="onSelect"
   />
 
