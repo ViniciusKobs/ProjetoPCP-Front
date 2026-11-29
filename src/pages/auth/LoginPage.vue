@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authService } from '../../services/auth.service'
 import { useAuthStore } from '../../stores/auth.store'
+import { useToastStore } from '../../stores/toast.store'
 import { validators } from '../../utils/validators'
 import { DEFAULT_ROUTE_AFTER_LOGIN } from '../../constants'
 
@@ -34,11 +35,9 @@ async function onSubmit(event) {
 
   loading.value = true
   try {
-    // TODO: check the response format after integrating with the backend
-    // (assumed: { username, name, email, role, token, info }).
     const user = await authService.login({ email: email.value, password: password.value })
     authStore.setSession(user)
-    // The success toast is shown automatically from `user.info` by the API interceptor.
+    // The success toast is shown automatically from the response's `info` by the API interceptor.
 
     await router.replace(getRedirectPath())
   } catch {
@@ -46,6 +45,11 @@ async function onSubmit(event) {
   } finally {
     loading.value = false
   }
+}
+
+// TODO: navigate to { name: 'ForgotPassword' } once the backend has password recovery.
+function onForgotPassword() {
+  useToastStore().warning('Recuperação de senha em desenvolvimento.')
 }
 </script>
 
@@ -118,7 +122,7 @@ async function onSubmit(event) {
                 density="compact"
                 size="small"
                 color="primary"
-                :to="{ name: 'ForgotPassword' }"
+                @click="onForgotPassword"
               >
                 Esqueceu a senha?
               </v-btn>

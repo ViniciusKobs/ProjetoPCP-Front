@@ -14,7 +14,7 @@ export async function authGuard(to, from, next) {
     return next({ name: 'Dashboard' })
   }
 
-  // Optional per-route restriction: meta: { roles: ['admin', ...] }
+  // Optional per-route restriction: meta: { roles: [USER_ROLE.ADMIN, ...] } (see constants/auth.js)
   const allowedRoles = to.meta.roles
   if (allowedRoles?.length && !authStore.hasRole(...allowedRoles)) {
     return next({ name: 'Dashboard' })

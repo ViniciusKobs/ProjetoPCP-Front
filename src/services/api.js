@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios'
+import axios from 'axios'
 import { useAuthStore } from '../stores/auth.store'
 import { useToastStore } from '../stores/toast.store'
 import { INFO_TYPE } from '../constants'
@@ -23,11 +23,15 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Response interceptor — every API response carries `info`; always hand it to
-// the global toast handler, which decides whether to show it (type 0 = none).
+// Response interceptor — every API response carries `info`; hand it to the
+// global toast handler, which decides whether to show it (type 0 = none).
+// Requests marked with `silent: true` (e.g. table loads) skip the toast on
+// success; errors are always shown.
 api.interceptors.response.use(
   (response) => {
-    useToastStore().handleInfo(response.data?.info)
+    if (!response.config.silent) {
+      useToastStore().handleInfo(response.data?.info)
+    }
     return response
   },
   (error) => {
@@ -51,33 +55,5 @@ api.interceptors.response.use(
     return Promise.reject(error)
   },
 )
-
-/**
- * Axios adapter that answers with `data` instead of calling the network, so a
- * mocked call still goes through the interceptors (toast, auth) like a real one.
- * A non-2xx `status` rejects like a real HTTP error (error.response.data = data).
- * TODO: delete once the backend is available and no service uses it.
- */
-export function mockAdapter(data, status = 200, delayMs = 500) {
-  return (config) =>
-    new Promise((resolve, reject) => {
-      setTimeout(() => {
-        const response = { data, status, statusText: '', headers: {}, config, request: {} }
-        if (config.validateStatus(status)) {
-          resolve(response)
-        } else {
-          reject(
-            new AxiosError(
-              `Request failed with status code ${status}`,
-              status >= 500 ? AxiosError.ERR_BAD_RESPONSE : AxiosError.ERR_BAD_REQUEST,
-              config,
-              response.request,
-              response,
-            ),
-          )
-        }
-      }, delayMs)
-    })
-}
 
 export default api

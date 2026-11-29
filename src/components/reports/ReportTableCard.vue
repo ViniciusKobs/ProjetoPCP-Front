@@ -7,7 +7,7 @@ import { countActiveFilters } from '../../utils/filters'
 /**
  * Card that renders a table report (see src/utils/reports.js for the format):
  * title + total, the table's own actions, a "Filtros" button, the table and a
- * pagination footer.
+ * pagination footer (only when the report has `pagination`).
  *
  * - Slot `actions`: table-specific buttons (e.g. "+ Novo pedido"), shown to the
  *   left of "Filtros".
@@ -64,8 +64,10 @@ const idKey = computed(() => rowIdKey(props.report))
 /** Always the report's own title; there is none until a report arrives. */
 const title = computed(() => props.report?.title ?? '')
 
+/** null when the report has no `pagination`: the footer is hidden and nothing is paginated here. */
 const pagination = computed(() => {
-  const { total = 0, page: current = 1, limit = rows.value.length || 1 } = props.report?.pagination ?? {}
+  if (!props.report?.pagination) return null
+  const { total = 0, page: current = 1, limit = rows.value.length || 1 } = props.report.pagination
   const totalPages = Math.max(1, Math.ceil(total / limit))
   const from = total ? (current - 1) * limit + 1 : 0
   const to = Math.min(current * limit, total)
@@ -113,7 +115,7 @@ function cellAlign(column) {
       <div class="d-flex align-center ga-3">
         <span class="text-subtitle-1 font-weight-bold text-uppercase">{{ title }}</span>
         <v-chip v-if="report" label size="small" variant="tonal" class="font-weight-medium">
-          {{ pagination.total }}
+          {{ pagination?.total ?? rows.length }}
         </v-chip>
       </div>
 
@@ -244,41 +246,43 @@ function cellAlign(column) {
         </v-table>
       </div>
 
-      <v-divider />
+      <template v-if="pagination">
+        <v-divider />
 
-      <div class="d-flex flex-wrap align-center justify-space-between ga-4 px-4 py-3">
-        <span class="text-caption text-medium-emphasis">
-          Exibindo {{ pagination.from }}–{{ pagination.to }} de {{ pagination.total }} {{ itemsLabel }}
-        </span>
-
-        <div class="d-flex align-center ga-2">
-          <span class="text-caption text-medium-emphasis mr-2">
-            Página {{ pagination.current }} de {{ pagination.totalPages }}
+        <div class="d-flex flex-wrap align-center justify-space-between ga-4 px-4 py-3">
+          <span class="text-caption text-medium-emphasis">
+            Exibindo {{ pagination.from }}–{{ pagination.to }} de {{ pagination.total }} {{ itemsLabel }}
           </span>
-          <v-btn
-            icon="mdi-chevron-left"
-            size="small"
-            variant="outlined"
-            rounded="lg"
-            density="comfortable"
-            class="report-table__page-btn"
-            aria-label="Página anterior"
-            :disabled="loading || pagination.current <= 1"
-            @click="page = pagination.current - 1"
-          />
-          <v-btn
-            icon="mdi-chevron-right"
-            size="small"
-            variant="outlined"
-            rounded="lg"
-            density="comfortable"
-            class="report-table__page-btn"
-            aria-label="Próxima página"
-            :disabled="loading || pagination.current >= pagination.totalPages"
-            @click="page = pagination.current + 1"
-          />
+
+          <div class="d-flex align-center ga-2">
+            <span class="text-caption text-medium-emphasis mr-2">
+              Página {{ pagination.current }} de {{ pagination.totalPages }}
+            </span>
+            <v-btn
+              icon="mdi-chevron-left"
+              size="small"
+              variant="outlined"
+              rounded="lg"
+              density="comfortable"
+              class="report-table__page-btn"
+              aria-label="Página anterior"
+              :disabled="loading || pagination.current <= 1"
+              @click="page = pagination.current - 1"
+            />
+            <v-btn
+              icon="mdi-chevron-right"
+              size="small"
+              variant="outlined"
+              rounded="lg"
+              density="comfortable"
+              class="report-table__page-btn"
+              aria-label="Próxima página"
+              :disabled="loading || pagination.current >= pagination.totalPages"
+              @click="page = pagination.current + 1"
+            />
+          </div>
         </div>
-      </div>
+      </template>
     </template>
   </v-card>
 </template>

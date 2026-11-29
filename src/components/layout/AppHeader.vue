@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth.store'
-import { ROLE_LABELS } from '../../constants/navigation'
+import { USER_ROLE_LABELS } from '../../constants/auth'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -18,7 +18,7 @@ const initials = computed(() => {
   return (first + last).toUpperCase()
 })
 
-const roleLabel = computed(() => ROLE_LABELS[authStore.role] ?? authStore.role)
+const roleLabel = computed(() => USER_ROLE_LABELS[authStore.role] ?? '')
 
 function logout() {
   authStore.logout()

@@ -14,9 +14,3 @@ export const NAV_SECTIONS = [
     ],
   },
 ]
-
-/** Display labels for user roles; unknown roles are shown as-is. */
-export const ROLE_LABELS = {
-  admin: 'Administrador',
-  production: 'Produção',
-}

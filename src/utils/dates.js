@@ -14,6 +14,12 @@ function daysInMonth(year, month) {
   return new Date(year, month + 1, 0).getDate()
 }
 
+/** Today as YYYY-MM-DD, in local time. */
+export function todayApiDate() {
+  const now = new Date()
+  return toApiDate(now.getFullYear(), now.getMonth(), now.getDate())
+}
+
 /**
  * First and last day of a month.
  * @param {number} year
