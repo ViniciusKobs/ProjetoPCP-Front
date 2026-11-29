@@ -63,9 +63,17 @@ function enumOption(field, value) {
 <template>
   <v-dialog v-model="open" :max-width="maxWidth" scrollable>
     <v-card rounded="lg">
-      <v-card-title class="d-flex align-center justify-space-between pa-4">
-        <span class="text-subtitle-1 font-weight-bold">{{ title }}</span>
-        <v-btn icon="mdi-close" variant="text" size="small" aria-label="Fechar" @click="open = false" />
+      <!-- Long titles wrap instead of pushing the close button out of the card. -->
+      <v-card-title class="d-flex align-center justify-space-between ga-2 pa-4">
+        <span class="text-subtitle-1 font-weight-bold text-wrap">{{ title }}</span>
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          size="small"
+          class="flex-shrink-0"
+          aria-label="Fechar"
+          @click="open = false"
+        />
       </v-card-title>
 
       <v-divider />
