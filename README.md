@@ -1,76 +1,76 @@
 # PCPex — Frontend
 
-Web app for **PCP (Planejamento e Controle da Produção)**: production planning and control for a
-manufacturing client. It is the frontend of the
-[ProjetoPCP-Back](https://github.com/PedroBaumhardt/ProjetoPCP-Back) API (FastAPI + PostgreSQL).
+Aplicação web de **PCP (Planejamento e Controle da Produção)** para um cliente da indústria. É o
+frontend da API [ProjetoPCP-Back](https://github.com/PedroBaumhardt/ProjetoPCP-Back) (FastAPI +
+PostgreSQL).
 
-The UI is in Portuguese; code, comments and commit messages are in English.
+A interface é em português; o código, os comentários e as mensagens de commit são em inglês.
 
-## Features
+## Funcionalidades
 
-| Page                    | Route                | What it does                                                                           |
-| ----------------------- | -------------------- | -------------------------------------------------------------------------------------- |
-| **Login**               | `/auth/login`        | JWT login (`POST /auth/login`); the session is kept in `localStorage`                  |
-| **Visão geral**         | `/dashboard`         | Placeholder charts and table, waiting for report routes in the backend                 |
-| **Pedidos**             | `/orders`            | Sales orders: list, filters, details, new order, priority                              |
-| **Produtos**            | `/products`          | Products: list, filters, details and product structure (materials)                     |
-| **Ordens de Produção**  | `/production-orders` | Production queue: new order, priority, queue position, start / register batch / cancel |
-| **Materiais e Estoque** | `/materials`         | Materials: list, filters, details with stock, stock entry                              |
-| **Importação**          | `/imports`           | Upload of the JSON import files (`POST /import/*`), in the order the backend requires  |
+| Página                  | Rota                 | O que faz                                                                                      |
+| ----------------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| **Login**               | `/auth/login`        | Login com JWT (`POST /auth/login`); a sessão fica salva no `localStorage`                      |
+| **Visão geral**         | `/dashboard`         | Gráficos e tabela vazios, aguardando rotas de relatório no backend                             |
+| **Pedidos**             | `/orders`            | Pedidos de venda: listagem, filtros, detalhes, novo pedido e prioridade                        |
+| **Produtos**            | `/products`          | Produtos: listagem, filtros, detalhes e estrutura do produto (materiais)                       |
+| **Ordens de Produção**  | `/production-orders` | Fila de produção: nova ordem, prioridade, posição na fila, iniciar / registrar lote / cancelar |
+| **Materiais e Estoque** | `/materials`         | Materiais: listagem, filtros, detalhes com estoque e entrada de estoque                        |
+| **Importação**          | `/imports`           | Upload dos arquivos JSON de importação (`POST /import/*`), na ordem exigida pelo backend       |
 
-The frontend only implements what the backend supports: no buttons or pages for routes the API
-doesn't have.
+O frontend só implementa o que o backend oferece: não há botões nem páginas para rotas que a API não
+tem.
 
-## Stack
+## Tecnologias
 
 - [Vue 3](https://vuejs.org/) (`<script setup>`) + [Vite](https://vite.dev/)
-- [Vuetify 4](https://vuetifyjs.com/) with [Material Design Icons](https://pictogrammers.com/library/mdi/)
+- [Vuetify 4](https://vuetifyjs.com/) com [Material Design Icons](https://pictogrammers.com/library/mdi/)
 - [Vue Router](https://router.vuejs.org/), [Pinia](https://pinia.vuejs.org/), [VueUse](https://vueuse.org/)
-- [Axios](https://axios-http.com/) for the API
-- [Prettier](https://prettier.io/) for formatting
+- [Axios](https://axios-http.com/) para a API
+- [Prettier](https://prettier.io/) para formatação
 
-## Getting started
+## Como rodar
 
-### Requirements
+### Requisitos
 
-- Node.js 20.19+ or 22.12+ (required by Vite)
-- Docker (to run the backend locally)
+- Node.js 20.19+ ou 22.12+ (exigido pelo Vite)
+- Docker (para rodar o backend localmente)
 
-### 1. Environment
+### 1. Variáveis de ambiente
 
 ```bash
 cp .env.example .env
 ```
 
-| Variable           | Description                                                                        |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `VITE_API_URL`     | Base URL the app calls. Keep `/api` in development (goes through the Vite proxy)   |
-| `VITE_APP_TITLE`   | App title                                                                          |
-| `VITE_APP_VERSION` | App version                                                                        |
-| `VITE_CLIENT_NAME` | Client company name, shown under the logo in the sidebar                           |
-| `BACKEND_URL`      | Dev server only: where the proxy forwards `/api` (default `http://localhost:8000`) |
+| Variável           | Descrição                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `VITE_API_URL`     | URL base chamada pela aplicação. Mantenha `/api` em desenvolvimento (passa pelo proxy do Vite)         |
+| `VITE_APP_TITLE`   | Título da aplicação                                                                                    |
+| `VITE_APP_VERSION` | Versão da aplicação                                                                                    |
+| `VITE_CLIENT_NAME` | Nome da empresa cliente, exibido abaixo do logo na barra lateral                                       |
+| `BACKEND_URL`      | Só no servidor de desenvolvimento: para onde o proxy encaminha `/api` (padrão `http://localhost:8000`) |
 
 ### 2. Backend
 
-The backend repository is cloned into `./backend` (git-ignored, not part of this repo) and run with
-the `docker-compose.yml` at the root, which starts the API and its PostgreSQL database:
+O repositório do backend é clonado em `./backend` (ignorado pelo git, não faz parte deste
+repositório) e executado com o `docker-compose.yml` da raiz, que sobe a API e o banco PostgreSQL:
 
 ```bash
 git clone https://github.com/PedroBaumhardt/ProjetoPCP-Back.git backend
-docker compose up -d --build   # API on http://localhost:8000, migrations applied on start
+docker compose up -d --build   # API em http://localhost:8000, migrations aplicadas ao iniciar
 ```
 
-The API container mounts `./backend` and reloads on changes. Other commands:
+O container da API monta `./backend` e recarrega a cada alteração. Outros comandos:
 
 ```bash
-docker compose logs -f api     # follow the API logs
-docker compose down            # stop (the database is kept)
-docker compose down -v         # stop and wipe the database
+docker compose logs -f api     # acompanha os logs da API
+docker compose down            # para (o banco é mantido)
+docker compose down -v         # para e apaga o banco
 ```
 
-To get data, create a user with `POST /auth/signin` (e.g. from the Postman collection in
-`backend/`), log in, and upload the sample files from `backend/seeds/` on the **Importação** page,
-in the order shown there.
+Para ter dados, crie um usuário com `POST /auth/signin` (por exemplo, pela collection do Postman em
+`backend/`), faça login e envie os arquivos de exemplo de `backend/seeds/` na página
+**Importação**, na ordem mostrada lá.
 
 ### 3. Frontend
 
@@ -79,74 +79,77 @@ npm install
 npm run dev                    # http://localhost:5173
 ```
 
-The browser only ever calls `/api/*` on the app's own origin; Vite forwards it to `BACKEND_URL`
-with the `/api` prefix removed. The backend has no CORS support, so it must not be called
-cross-origin.
+O navegador só chama `/api/*` na própria origem da aplicação; o Vite encaminha para `BACKEND_URL`
+removendo o prefixo `/api`. O backend não tem suporte a CORS, então não deve ser chamado de outra
+origem.
 
 ## Scripts
 
-| Command                | Description                         |
-| ---------------------- | ----------------------------------- |
-| `npm run dev`          | Dev server with hot reload          |
-| `npm run build`        | Production build into `dist/`       |
-| `npm run preview`      | Serve the production build locally  |
-| `npm run format`       | Format the whole project (Prettier) |
-| `npm run format:check` | Check formatting without writing    |
+| Comando                | Descrição                                  |
+| ---------------------- | ------------------------------------------ |
+| `npm run dev`          | Servidor de desenvolvimento com hot reload |
+| `npm run build`        | Build de produção em `dist/`               |
+| `npm run preview`      | Serve o build de produção localmente       |
+| `npm run format`       | Formata todo o projeto (Prettier)          |
+| `npm run format:check` | Verifica a formatação sem alterar arquivos |
 
-## Project structure
+## Estrutura do projeto
 
 ```
 src/
-├── components/     Reusable components (layout, dialogs, forms, report tables/charts)
-├── composables/    useReportTable (table state), useLatestRequest (ignores stale responses)
-├── constants/      App-wide constants (index.js) and per-feature enums (labels + colors)
-├── layouts/        DefaultLayout (sidebar + header) and AuthLayout
-├── middleware/     Router auth guard
-├── pages/          One folder per page: Page.vue + its *.filters.js, *.details.js, *.form.js
-├── router/         Router setup and one routes file per page
-├── services/       One service per backend resource; all calls go through services/api.js
-├── stores/         Pinia stores: auth (session) and toast (notifications)
-└── utils/          Report format, form/filter fields, dates, formatters, validators, JWT
+├── components/     Componentes reutilizáveis (layout, diálogos, formulários, tabelas/gráficos de relatório)
+├── composables/    useReportTable (estado das tabelas), useLatestRequest (ignora respostas antigas)
+├── constants/      Constantes gerais (index.js) e enums de cada funcionalidade (rótulos + cores)
+├── layouts/        DefaultLayout (barra lateral + cabeçalho) e AuthLayout
+├── middleware/     Guard de autenticação das rotas
+├── pages/          Uma pasta por página: Page.vue + seus *.filters.js, *.details.js, *.form.js
+├── router/         Configuração do router e um arquivo de rotas por página
+├── services/       Um service por recurso do backend; todas as chamadas passam por services/api.js
+├── stores/         Stores do Pinia: auth (sessão) e toast (notificações)
+└── utils/          Formato de relatório, campos de formulário/filtro, datas, formatadores, validadores, JWT
 ```
 
-## How it works
+## Como funciona
 
-### API client
+### Cliente da API
 
-[`src/services/api.js`](src/services/api.js) is the shared Axios instance:
+[`src/services/api.js`](src/services/api.js) é a instância compartilhada do Axios:
 
-- attaches the JWT to every request (except those with `skipAuth: true`);
-- shows the `info` message of every response as a toast (`silent: true` skips it on success;
-  errors are always shown);
-- on `401`, clears the session and sends the user to the login page.
+- envia o JWT em toda requisição (exceto nas marcadas com `skipAuth: true`);
+- mostra a mensagem `info` de toda resposta como toast (`silent: true` omite em caso de sucesso;
+  erros sempre aparecem);
+- em caso de `401`, limpa a sessão e leva o usuário para o login.
 
-Every backend response uses the same envelope: `{ data?, info: { message, type }, error }`, where
-`info.type` is `1` success, `2` warning, `3` error (`INFO_TYPE` in `src/constants`).
+Toda resposta do backend usa o mesmo envelope: `{ data?, info: { message, type }, error }`, em que
+`info.type` é `1` sucesso, `2` aviso, `3` erro (`INFO_TYPE` em `src/constants`).
 
-### Tables, filters and forms
+### Tabelas, filtros e formulários
 
-Pages are mostly configuration over a few generic pieces:
+As páginas são, em grande parte, configuração sobre alguns componentes genéricos:
 
-- **`ReportTableCard`** renders the backend's table format (columns described by a `header`,
-  values per column; see [`src/utils/reports.js`](src/utils/reports.js)), with pagination,
-  sortable headers, row actions and a filters modal. **`useReportTable`** holds its state.
-- **Filters** (`*.filters.js`) and **forms** (`*.form.js`) are arrays of fields in the shared
-  format described in [`src/utils/fields.js`](src/utils/fields.js). Each filter becomes a query
-  parameter on the table request ([`src/utils/filters.js`](src/utils/filters.js)).
-- **`FormDialog`**, **`DetailsDialog`** and **`ConfirmDialog`** are the generic modals for create /
-  edit, view and confirm actions.
-- Enum columns (statuses, types, priorities) get their label and chip color from the maps in
-  `src/constants/<feature>.js`.
+- **`ReportTableCard`** renderiza o formato de tabela do backend (colunas descritas por um `header`,
+  valores por coluna; veja [`src/utils/reports.js`](src/utils/reports.js)), com paginação,
+  ordenação pelo cabeçalho, ações por linha e um modal de filtros. **`useReportTable`** guarda o
+  estado da tabela.
+- **Filtros** (`*.filters.js`) e **formulários** (`*.form.js`) são listas de campos no formato
+  descrito em [`src/utils/fields.js`](src/utils/fields.js). Cada filtro vira um parâmetro de query
+  na requisição da tabela ([`src/utils/filters.js`](src/utils/filters.js)).
+- **`FormDialog`**, **`DetailsDialog`** e **`ConfirmDialog`** são os modais genéricos de criar /
+  editar, visualizar e confirmar ações.
+- Colunas de enum (status, tipos, prioridades) recebem rótulo e cor do chip dos mapas em
+  `src/constants/<funcionalidade>.js`.
 
-### Adding a page
+### Adicionando uma página
 
-1. Add a service in `src/services/` for the backend routes it uses.
-2. Create `src/pages/<feature>/` with the page and its filters / details / form configs.
-3. Add a routes file in `src/router/routes/` and include it in `src/router/index.js`.
-4. Add the sidebar item in `src/constants/navigation.js`.
+1. Crie um service em `src/services/` para as rotas do backend que ela usa.
+2. Crie `src/pages/<funcionalidade>/` com a página e as configurações de filtros / detalhes /
+   formulário.
+3. Crie um arquivo de rotas em `src/router/routes/` e inclua-o em `src/router/index.js`.
+4. Adicione o item da barra lateral em `src/constants/navigation.js`.
 
-## Conventions
+## Convenções
 
-- Format with Prettier before committing (`npm run format`); the config is in `.prettierrc.json`.
-- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
+- Formate com o Prettier antes de commitar (`npm run format`); a configuração está em
+  `.prettierrc.json`.
+- As mensagens de commit seguem o [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat:`, `fix:`, `refactor:`, `chore:`).
