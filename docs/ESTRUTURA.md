@@ -16,8 +16,9 @@ Para instalação, variáveis de ambiente e como rodar o projeto, veja o [README
 1. [Visão geral da arquitetura](#1-visão-geral-da-arquitetura)
 2. [Arquivos da raiz](#2-arquivos-da-raiz)
 3. [Diretórios de `src/`](#3-diretórios-de-src)
-4. [Fluxo de uma requisição](#4-fluxo-de-uma-requisição)
-5. [Páginas](#5-páginas)
+4. [Fluxo de navegação: do carregamento à página](#4-fluxo-de-navegação-do-carregamento-à-página)
+5. [Fluxo de uma requisição](#5-fluxo-de-uma-requisição)
+6. [Páginas](#6-páginas)
 
 ---
 
@@ -119,7 +120,7 @@ Um arquivo por recurso do backend. **Toda chamada HTTP passa por `api.js`.**
 
 | Arquivo                        | Rotas do backend que usa                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `api.js`                       | Instância compartilhada do Axios (ver [seção 4](#4-fluxo-de-uma-requisição))                      |
+| `api.js`                       | Instância compartilhada do Axios (ver [seção 5](#5-fluxo-de-uma-requisição))                      |
 | `auth.service.js`              | `POST /auth/login`, `POST /auth/signin`                                                           |
 | `orders.service.js`            | `/order/all`, `/order/{id}`, `POST /order/`, `PUT /order/{id}/priority`                           |
 | `production-orders.service.js` | `/production-order/*`: listagem, criação, prioridade, sequência, iniciar, produzir lote, cancelar |
@@ -208,11 +209,110 @@ configuração:
 | `xxx.form.js`    | Campos dos modais de **criação/edição** (cada `key` vai no corpo da requisição) |
 | `xxx.details.js` | Campos do modal **Ver detalhes**                                                |
 
-As páginas são descritas em detalhe na [seção 5](#5-páginas).
+As páginas são descritas em detalhe na [seção 6](#6-páginas).
 
 ---
 
-## 4. Fluxo de uma requisição
+## 4. Fluxo de navegação: do carregamento à página
+
+Esta seção acompanha o caminho que a aplicação percorre desde que o navegador abre a URL até a
+página aparecer na tela, e o que acontece ao navegar de uma página para outra.
+
+### 4.1 Inicialização da aplicação
+
+1. O navegador carrega o `index.html`, que contém apenas uma `<div id="app">` vazia e o script
+   `src/main.js`.
+2. O **`main.js`** cria a aplicação Vue a partir do **`App.vue`**, registra o Pinia (estado
+   global), o Vue Router (rotas) e o Vuetify (componentes visuais e tema), e monta tudo na
+   `<div id="app">`.
+3. O **`App.vue`** não tem conteúdo próprio: ele contém só um `<RouterView />`, um "espaço
+   reservado" que o Vue Router preenche com o componente correspondente à URL atual.
+
+### 4.2 Resolução da rota
+
+Antes de renderizar qualquer coisa, o Vue Router compara a URL com as rotas de
+`src/router/index.js`, que estão organizadas em três grupos:
+
+```
+/                      → redireciona para /dashboard
+/auth/*                → AuthLayout   → LoginPage, RegisterPage, ...
+/ (rotas protegidas)   → DefaultLayout → DashboardPage, OrdersPage, ProductsPage, ...
+/qualquer-outra-coisa  → NotFound
+```
+
+Cada grupo define um **layout** (o componente "pai") e as **páginas** (componentes "filhos"). Por
+exemplo, a URL `/orders` corresponde ao layout `DefaultLayout` com a página `OrdersPage` como
+filha.
+
+Em seguida, o **guard de autenticação** (`middleware/auth.guard.js`) é executado:
+
+- se a rota exige login e o usuário não tem sessão salva, a navegação é desviada para
+  `/auth/login?redirect=/orders`; depois do login, o usuário volta para `/orders`;
+- se o usuário já está logado e tenta abrir o login ou o cadastro, vai para a Visão geral;
+- caso contrário, a navegação segue normalmente.
+
+### 4.3 Layout e página: dois níveis de `RouterView`
+
+A renderização acontece em dois níveis, cada um com o seu `<RouterView />`:
+
+```
+App.vue
+└── <RouterView />                  ← 1º nível: recebe o layout
+    └── DefaultLayout.vue
+        ├── AppSidebar              (barra lateral, fixa)
+        ├── AppHeader               (barra superior, fixa)
+        ├── <v-main>
+        │   └── <RouterView />      ← 2º nível: recebe a página
+        │       └── OrdersPage.vue
+        └── AppToast                (notificações, fixo)
+```
+
+1. O `RouterView` do **`App.vue`** recebe o layout da rota: o `DefaultLayout`.
+2. O `DefaultLayout` desenha a moldura comum: barra lateral, barra superior e área de
+   notificações.
+3. Na área de conteúdo (`<v-main>`), o `DefaultLayout` tem o seu próprio `<RouterView />`, que
+   recebe a página da rota: o `OrdersPage`.
+4. Ao ser criada, a página monta a tabela; o `useReportTable` faz a primeira requisição ao backend
+   e a tabela é preenchida quando os dados chegam (ver [seção 5](#5-fluxo-de-uma-requisição)).
+
+Ou seja, **todas as páginas do sistema compartilham o mesmo layout**; o que muda de uma página
+para outra é apenas o conteúdo da área central. As páginas de autenticação seguem a mesma lógica
+com o `AuthLayout`, que não tem barra lateral nem barra superior.
+
+As páginas são carregadas sob demanda (`component: () => import(...)` nos arquivos de rotas): o
+código de cada página só é baixado na primeira vez que ela é aberta.
+
+### 4.4 Navegando para outra página
+
+Suponha que o usuário está em **Pedidos** e clica em **Produtos** na barra lateral:
+
+1. Cada item da barra lateral (`AppSidebar`, a partir de `constants/navigation.js`) é um link do
+   router com `to: '/products'`. O clique **não recarrega a página no navegador**: ele só pede ao
+   Vue Router para trocar a rota atual.
+2. O router atualiza a URL para `/products` e executa novamente o guard de autenticação.
+3. O router percebe que a nova rota está no **mesmo layout** (`DefaultLayout`). Por isso o layout,
+   a barra lateral e a barra superior **continuam na tela, sem serem recriados**.
+4. Só o `<RouterView />` da área de conteúdo é atualizado: o `OrdersPage` é removido e o
+   `ProductsPage` é criado no lugar.
+5. O `ProductsPage` faz a sua própria requisição ao backend e preenche a sua tabela.
+6. A barra lateral destaca automaticamente o item **Produtos**, porque ele corresponde à rota
+   ativa.
+
+O mesmo acontece com qualquer outra mudança de rota: links da barra lateral, o botão **Voltar**
+do navegador ou um redirecionamento feito pelo código (por exemplo, `router.replace(...)` após o
+login).
+
+### 4.5 Saindo do sistema
+
+Ao clicar em **Sair** no menu do usuário (`AppHeader`), a sessão é apagada do `auth.store` (e do
+`localStorage`) e o router navega para `/auth/login`. Como essa rota pertence a outro grupo, o
+`RouterView` do `App.vue` troca o `DefaultLayout` pelo `AuthLayout`, e a barra lateral e a barra
+superior deixam de aparecer. O mesmo acontece automaticamente se o backend responder `401`
+(sessão expirada).
+
+---
+
+## 5. Fluxo de uma requisição
 
 ```
 Página (ex.: OrdersPage.vue)
@@ -241,7 +341,7 @@ Resposta { data, info: { message, type }, error }
 
 ---
 
-## 5. Páginas
+## 6. Páginas
 
 Todas as páginas após o login usam o `DefaultLayout`: barra lateral à esquerda com os itens de
 navegação, barra superior com o menu do usuário (**Sair**) e o conteúdo da página ao centro.
@@ -255,9 +355,29 @@ As páginas de listagem seguem o mesmo padrão:
 - **Coluna "Ações"**: ícones por linha (ver detalhes, editar, etc.); ações que não se aplicam ao
   status da linha ficam ocultas.
 
+### Elementos comuns
+
+**Modal de filtros** (`ReportFiltersDialog`): aberto pelo botão **Filtros** das tabelas. Os campos
+vêm do arquivo `*.filters.js` de cada página (texto, data, seleção simples ou múltipla, seleção
+com busca no backend). Ao aplicar, cada filtro preenchido vira um parâmetro de query na requisição
+da tabela, e o botão passa a mostrar quantos filtros estão ativos. **Limpar** remove todos.
+
+> 📷 **Captura de tela — modal de filtros:** `docs/screenshots/filtros.png`
+
+<!-- ![Modal de filtros](screenshots/filtros.png) -->
+
+**Notificações (toasts)** (`AppToast` + `toast.store`): mensagens que aparecem no canto da tela e
+somem sozinhas. A maioria vem do próprio backend: o `api.js` exibe o `info.message` de cada
+resposta, com a cor conforme o tipo (verde para sucesso, laranja para aviso, vermelho para erro).
+Por exemplo, "Pedido criado com sucesso" ou a mensagem de erro de uma validação.
+
+> 📷 **Captura de tela — notificação:** `docs/screenshots/toast.png`
+
+<!-- ![Notificação](screenshots/toast.png) -->
+
 ---
 
-### 5.1 Login — `/auth/login`
+### 6.1 Login — `/auth/login`
 
 **Arquivo:** `pages/auth/LoginPage.vue`
 
@@ -277,7 +397,7 @@ pequenas) e formulário à direita.
 
 ---
 
-### 5.2 Cadastro — `/auth/register`
+### 6.2 Cadastro — `/auth/register`
 
 **Arquivo:** `pages/auth/RegisterPage.vue`
 
@@ -296,7 +416,7 @@ Criação de uma nova conta.
 
 ---
 
-### 5.3 Visão geral — `/dashboard`
+### 6.3 Visão geral — `/dashboard`
 
 **Arquivo:** `pages/dashboard/DashboardPage.vue`
 
@@ -314,7 +434,7 @@ Página inicial após o login.
 
 ---
 
-### 5.4 Pedidos — `/orders`
+### 6.4 Pedidos — `/orders`
 
 **Arquivos:** `pages/orders/OrdersPage.vue`, `orders.filters.js`, `orders.form.js`,
 `orders.details.js`
@@ -343,7 +463,7 @@ Gerenciamento dos pedidos de venda.
 
 ---
 
-### 5.5 Produtos — `/products`
+### 6.5 Produtos — `/products`
 
 **Arquivos:** `pages/products/ProductsPage.vue`, `products.filters.js`, `products.details.js`
 
@@ -366,7 +486,7 @@ formulário de criação nem de edição.
 
 ---
 
-### 5.6 Ordens de Produção — `/production-orders`
+### 6.6 Ordens de Produção — `/production-orders`
 
 **Arquivos:** `pages/production-orders/ProductionOrdersPage.vue`, `production-orders.filters.js`,
 `production-orders.form.js`, `production-orders.details.js`
@@ -406,7 +526,7 @@ Acompanhamento da fila de produção. É a página com mais ações.
 
 ---
 
-### 5.7 Materiais e Estoque — `/materials`
+### 6.7 Materiais e Estoque — `/materials`
 
 **Arquivos:** `pages/materials/MaterialsPage.vue`, `materials.filters.js`, `materials.form.js`,
 `materials.details.js`
@@ -433,7 +553,7 @@ Consulta dos materiais e controle do estoque. Os materiais são criados pela pá
 
 ---
 
-### 5.8 Calendário — `/calendar`
+### 6.8 Calendário — `/calendar`
 
 **Arquivos:** `pages/calendar/CalendarPage.vue`, `calendar.dates.js`
 
@@ -466,7 +586,7 @@ Visão mensal das datas importantes de pedidos e ordens de produção.
 
 ---
 
-### 5.9 Importação — `/imports`
+### 6.9 Importação — `/imports`
 
 **Arquivo:** `pages/imports/ImportsPage.vue` (tipos em `constants/imports.js`)
 
@@ -498,7 +618,7 @@ recursos, materiais, produtos, estoque, pedidos e OPs entram no sistema.
 
 ---
 
-### 5.10 Páginas ainda não implementadas
+### 6.10 Páginas ainda não implementadas
 
 | Página                | Rota                      | Situação                                                    |
 | --------------------- | ------------------------- | ----------------------------------------------------------- |
