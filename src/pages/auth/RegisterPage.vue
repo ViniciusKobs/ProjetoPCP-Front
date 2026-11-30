@@ -4,18 +4,16 @@ import { useRoute, useRouter } from 'vue-router'
 import AuthPanel from '../../components/layout/AuthPanel.vue'
 import { authService } from '../../services/auth.service'
 import { useAuthStore } from '../../stores/auth.store'
-import { validators } from '../../utils/validators'
+import { PASSWORD_MIN_LENGTH, validators } from '../../utils/validators'
 import { afterAuthPath } from '../../utils/redirect'
 
 // RegisterPage — creates a user with POST /auth/signin (e-mail + password).
 // The backend answers with a token, so the user is logged in right away.
+// The password is checked with the backend's own rules (validators.password).
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-
-/** Same minimum the backend enforces (PASSWORD_MIN_LEN in its AuthSchema). */
-const PASSWORD_MIN_LENGTH = 8
 
 const email = ref('')
 const password = ref('')
@@ -26,10 +24,8 @@ const loading = ref(false)
 // Vuetify rules expect `true` when valid; our validators return null.
 const toRule = (validator) => (value) => validator(value) ?? true
 const emailRules = [toRule(validators.required), toRule(validators.email)]
-const passwordRules = [
-  toRule(validators.required),
-  toRule(validators.minLength(PASSWORD_MIN_LENGTH)),
-]
+const passwordRules = [toRule(validators.required), toRule(validators.password)]
+const passwordHint = `Mínimo de ${PASSWORD_MIN_LENGTH} caracteres, com letra maiúscula, letra minúscula, número e caractere especial`
 const confirmationRules = [
   toRule(validators.required),
   (value) => value === password.value || 'As senhas não coincidem',
@@ -74,7 +70,7 @@ async function onSubmit(event) {
         label="Senha"
         :type="showPassword ? 'text' : 'password'"
         :rules="passwordRules"
-        :hint="`Mínimo de ${PASSWORD_MIN_LENGTH} caracteres`"
+        :hint="passwordHint"
         prepend-inner-icon="mdi-lock-outline"
         :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
         variant="outlined"
