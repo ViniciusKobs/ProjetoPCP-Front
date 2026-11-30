@@ -8,16 +8,17 @@ A interface é em português; o código, os comentários e as mensagens de commi
 
 ## Funcionalidades
 
-| Página                  | Rota                 | O que faz                                                                                      |
-| ----------------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
-| **Login**               | `/auth/login`        | Login com JWT (`POST /auth/login`); a sessão fica salva no `localStorage`                      |
-| **Cadastro**            | `/auth/register`     | Criação de conta (`POST /auth/signin`); o usuário já entra logado                              |
-| **Visão geral**         | `/dashboard`         | Gráficos e tabela vazios, aguardando rotas de relatório no backend                             |
-| **Pedidos**             | `/orders`            | Pedidos de venda: listagem, filtros, detalhes, novo pedido e prioridade                        |
-| **Produtos**            | `/products`          | Produtos: listagem, filtros, detalhes e estrutura do produto (materiais)                       |
-| **Ordens de Produção**  | `/production-orders` | Fila de produção: nova ordem, prioridade, posição na fila, iniciar / registrar lote / cancelar |
-| **Materiais e Estoque** | `/materials`         | Materiais: listagem, filtros, detalhes com estoque e entrada de estoque                        |
-| **Importação**          | `/imports`           | Upload dos arquivos JSON de importação (`POST /import/*`), na ordem exigida pelo backend       |
+| Página                  | Rota                 | O que faz                                                                                                                                         |
+| ----------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Login**               | `/auth/login`        | Login com JWT (`POST /auth/login`); a sessão fica salva no `localStorage`                                                                         |
+| **Cadastro**            | `/auth/register`     | Criação de conta (`POST /auth/signin`); o usuário já entra logado                                                                                 |
+| **Visão geral**         | `/dashboard`         | Gráficos e tabela vazios, aguardando rotas de relatório no backend                                                                                |
+| **Pedidos**             | `/orders`            | Pedidos de venda: listagem, filtros, detalhes, novo pedido e prioridade                                                                           |
+| **Produtos**            | `/products`          | Produtos: listagem, filtros, detalhes e estrutura do produto (materiais)                                                                          |
+| **Ordens de Produção**  | `/production-orders` | Fila de produção: nova ordem, prioridade, posição na fila, iniciar / registrar lote / cancelar                                                    |
+| **Materiais e Estoque** | `/materials`         | Materiais: listagem, filtros, detalhes com estoque e entrada de estoque                                                                           |
+| **Calendário**          | `/calendar`          | Entregas de pedidos e início, fim e conclusão das OPs num calendário mensal, com seleção dos tipos de data e modal com o que acontece em cada dia |
+| **Importação**          | `/imports`           | Upload dos arquivos JSON de importação (`POST /import/*`), na ordem exigida pelo backend                                                          |
 
 O frontend só implementa o que o backend oferece: não há botões nem páginas para rotas que a API não
 tem.
