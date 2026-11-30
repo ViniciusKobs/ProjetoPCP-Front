@@ -18,7 +18,16 @@
 import { formatCurrency } from './formatters'
 import { formatApiDate } from './dates'
 
-const REPORT_TYPES = new Set(['uuid', 'text', 'number', 'currency', 'ratio', 'date', 'list', 'enum'])
+const REPORT_TYPES = new Set([
+  'uuid',
+  'text',
+  'number',
+  'currency',
+  'ratio',
+  'date',
+  'list',
+  'enum',
+])
 
 /** The column's type, or 'text' when the type isn't one of REPORT_TYPES. */
 export function reportType(type) {

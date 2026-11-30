@@ -54,7 +54,9 @@ export const productionOrdersService = {
    * @param {number} sequenceNumber - new position (0 = first)
    */
   async updateSequenceNumber(id, sequenceNumber) {
-    const { data } = await api.put(`/production-order/${id}/sequence-number`, { sequence_number: sequenceNumber })
+    const { data } = await api.put(`/production-order/${id}/sequence-number`, {
+      sequence_number: sequenceNumber,
+    })
     return data
   },
 

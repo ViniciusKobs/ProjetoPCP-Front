@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import PageHeader from '../../components/layout/PageHeader.vue'
 import ReportTableCard from '../../components/reports/ReportTableCard.vue'
-import NewOrderButton from '../../components/orders/NewOrderButton.vue'
+import TableCreateButton from '../../components/reports/TableCreateButton.vue'
 import FormDialog from '../../components/forms/FormDialog.vue'
 import DetailsDialog from '../../components/dialogs/DetailsDialog.vue'
 import { ORDER_PRIORITY_BY_NAME, ORDER_PRIORITY_LABELS, ORDER_STATUS } from '../../constants/orders'
@@ -85,7 +85,7 @@ const rowActions = [
       @refresh="table.load"
     >
       <template #actions>
-        <NewOrderButton @click="createOpen = true" />
+        <TableCreateButton label="Novo pedido" :callback="() => (createOpen = true)" />
       </template>
 
       <template #cell-numero="{ value }">
@@ -119,5 +119,6 @@ const rowActions = [
       :submit="updatePriority"
       :max-width="400"
       @success="table.load"
-    />  </div>
+    />
+  </div>
 </template>

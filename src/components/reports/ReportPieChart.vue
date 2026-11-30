@@ -23,7 +23,9 @@ const slices = computed(() => toChartSlices(props.report))
   <div class="report-pie d-flex align-center justify-center">
     <v-progress-circular v-if="loading && !report" indeterminate color="primary" />
 
-    <span v-else-if="error" class="text-body-2 text-error">Não foi possível carregar os dados.</span>
+    <span v-else-if="error" class="text-body-2 text-error"
+      >Não foi possível carregar os dados.</span
+    >
 
     <!-- Nothing fed to the component: the report for this section isn't implemented yet. -->
     <div v-else-if="!report" class="d-flex flex-column align-center text-center px-4">

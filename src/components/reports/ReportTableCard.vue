@@ -145,7 +145,10 @@ function cellAlign(column) {
         </v-chip>
       </div>
 
-      <div v-if="slots.actions || hasFilters || hasRefresh" class="d-flex flex-wrap align-center ga-2">
+      <div
+        v-if="slots.actions || hasFilters || hasRefresh"
+        class="d-flex flex-wrap align-center ga-2"
+      >
         <slot name="actions" />
 
         <v-btn
@@ -234,8 +237,16 @@ function cellAlign(column) {
           <tbody>
             <tr v-for="(row, index) in rows" :key="idKey ? row[idKey] : index">
               <td v-for="column in columns" :key="column.key" :class="cellAlign(column)">
-                <slot :name="`cell-${column.key}`" :value="row[column.key]" :row="row" :column="column">
-                  <div v-if="column.type === 'list'" class="d-flex flex-column py-2 text-caption text-medium-emphasis">
+                <slot
+                  :name="`cell-${column.key}`"
+                  :value="row[column.key]"
+                  :row="row"
+                  :column="column"
+                >
+                  <div
+                    v-if="column.type === 'list'"
+                    class="d-flex flex-column py-2 text-caption text-medium-emphasis"
+                  >
                     <span v-for="(item, i) in row[column.key] ?? []" :key="i">{{ item }}</span>
                   </div>
 
@@ -279,7 +290,10 @@ function cellAlign(column) {
             </tr>
 
             <tr v-if="report && !rows.length">
-              <td :colspan="columnCount || 1" class="text-center text-body-2 text-medium-emphasis py-8">
+              <td
+                :colspan="columnCount || 1"
+                class="text-center text-body-2 text-medium-emphasis py-8"
+              >
                 {{ emptyText }}
               </td>
             </tr>
@@ -292,7 +306,8 @@ function cellAlign(column) {
 
         <div class="d-flex flex-wrap align-center justify-space-between ga-4 px-4 py-3">
           <span class="text-caption text-medium-emphasis">
-            Exibindo {{ pagination.from }}–{{ pagination.to }} de {{ pagination.total }} {{ itemsLabel }}
+            Exibindo {{ pagination.from }}–{{ pagination.to }} de {{ pagination.total }}
+            {{ itemsLabel }}
           </span>
 
           <div class="d-flex align-center ga-2">

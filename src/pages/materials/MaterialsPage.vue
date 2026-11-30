@@ -75,13 +75,21 @@ async function loadDetails() {
  */
 const rowActions = [
   { icon: 'mdi-eye-outline', label: 'Ver detalhes', callback: openFor(viewOpen) },
-  { icon: 'mdi-tray-arrow-down', color: 'success', label: 'Dar entrada no estoque', callback: openFor(stockEntryOpen) },
+  {
+    icon: 'mdi-tray-arrow-down',
+    color: 'success',
+    label: 'Dar entrada no estoque',
+    callback: openFor(stockEntryOpen),
+  },
 ]
 </script>
 
 <template>
   <div>
-    <PageHeader title="Materiais e Estoque" description="Controle os materiais e o estoque em um só lugar." />
+    <PageHeader
+      title="Materiais e Estoque"
+      description="Controle os materiais e o estoque em um só lugar."
+    />
 
     <ReportTableCard
       :page="table.page"
@@ -116,7 +124,9 @@ const rowActions = [
       <div class="text-subtitle-2 font-weight-bold mb-3">Estoque</div>
 
       <DetailsFields v-if="stock" :fields="stockFields" :record="stock" />
-      <div v-else class="text-body-2 text-medium-emphasis">Não foi possível carregar o estoque deste material.</div>
+      <div v-else class="text-body-2 text-medium-emphasis">
+        Não foi possível carregar o estoque deste material.
+      </div>
     </DetailsDialog>
 
     <!-- The table has no stock columns, so there is nothing to reload on success; the toast confirms it. -->

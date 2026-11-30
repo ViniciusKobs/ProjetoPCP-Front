@@ -1,42 +1,19 @@
 <script setup>
-import { computed, ref } from 'vue'
 import PageHeader from '../../components/layout/PageHeader.vue'
 import DistributionCard from '../../components/dashboard/DistributionCard.vue'
 import ReportPieChart from '../../components/reports/ReportPieChart.vue'
 import ReportTableCard from '../../components/reports/ReportTableCard.vue'
-import { MONTHS, MONTH_OPTIONS, YEAR_OPTIONS } from './dashboard.mock'
 import { ORDER_STATUS } from '../../constants/orders'
 
-// --- Charts -----------------------------------------------------------------
-// TODO: feed each card's ReportPieChart once the backend route exists:
-//   month card -> reportsService.getSalesChart(monthRange(selectedYear, selectedMonth))
-//   year card  -> reportsService.getSalesChart(yearRange(selectedYear))
-// (load them with useLatestRequest so stale responses are ignored)
-// TODO: check the response format after integrating with the backend
-// (assumed: chart report, see src/utils/reports.js).
+// The backend has no report routes yet, so the charts and the table are shown
+// empty ("Relatório não implementado") as placeholders for future reports.
+// Once the routes exist: add a service for them, feed each `report` (format:
+// src/utils/reports.js) and give the cards their period selector back.
 
-const today = new Date()
-const selectedMonth = ref(today.getMonth()) // 0-based
-const selectedYear = ref(today.getFullYear())
-
-const cards = computed(() => [
-  {
-    key: 'month',
-    title: `MÊS - ${MONTHS[selectedMonth.value]}`,
-    model: selectedMonth,
-    options: MONTH_OPTIONS,
-    selectWidth: 144,
-    report: null,
-  },
-  {
-    key: 'year',
-    title: `ANO - ${selectedYear.value}`,
-    model: selectedYear,
-    options: YEAR_OPTIONS,
-    selectWidth: 120,
-    report: null,
-  },
-])
+const charts = [
+  { key: 'month', title: 'Mês' },
+  { key: 'year', title: 'Ano' },
+]
 </script>
 
 <template>
@@ -47,31 +24,22 @@ const cards = computed(() => [
     />
 
     <v-row>
-      <v-col v-for="card in cards" :key="card.key" cols="12" md="6">
+      <v-col v-for="chart in charts" :key="chart.key" cols="12" md="6">
         <DistributionCard
-          v-model="card.model.value"
-          :title="card.title"
+          :title="chart.title"
           subtitle="Distribuição de gastos e vendas"
-          :options="card.options"
-          :select-width="card.selectWidth"
-          :hide-header="!card.report"
+          hide-header
         >
-          <ReportPieChart :report="card.report" />
+          <ReportPieChart />
         </DistributionCard>
       </v-col>
 
       <v-col cols="12">
-        <!-- TODO: feed `report` from reportsService.getOrdersTable once the backend route exists,
-             and check the response format after integrating with the backend (assumed: table report, see src/utils/reports.js). -->
         <ReportTableCard
           :enums="{ status: ORDER_STATUS }"
           items-label="pedidos"
           empty-text="Nenhum pedido encontrado."
-        >
-          <template #cell-product="{ value }">
-            <span class="text-body-2 font-weight-bold">{{ value }}</span>
-          </template>
-        </ReportTableCard>
+        />
       </v-col>
     </v-row>
   </div>

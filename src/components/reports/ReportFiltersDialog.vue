@@ -23,7 +23,9 @@ watch(open, (isOpen) => {
   if (isOpen) {
     // Start from the applied values each time the dialog opens.
     draft.value = { ...defaultFilterValues(props.fields), ...structuredClone(toRaw(values.value)) }
-  } else if (JSON.stringify(toFilterParams(draft.value)) !== JSON.stringify(toFilterParams(values.value))) {
+  } else if (
+    JSON.stringify(toFilterParams(draft.value)) !== JSON.stringify(toFilterParams(values.value))
+  ) {
     values.value = structuredClone(toRaw(draft.value))
   }
 })
@@ -38,13 +40,24 @@ function clear() {
     <v-card rounded="lg">
       <v-card-title class="d-flex align-center justify-space-between pa-4">
         <span class="text-subtitle-1 font-weight-bold">{{ title }}</span>
-        <v-btn icon="mdi-close" variant="text" size="small" aria-label="Fechar" @click="open = false" />
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          size="small"
+          aria-label="Fechar"
+          @click="open = false"
+        />
       </v-card-title>
 
       <v-divider />
 
       <v-card-text class="d-flex flex-column ga-4 pa-4">
-        <FormField v-for="field in fields" :key="field.key" v-model="draft[field.key]" :field="field" />
+        <FormField
+          v-for="field in fields"
+          :key="field.key"
+          v-model="draft[field.key]"
+          :field="field"
+        />
       </v-card-text>
 
       <v-divider />

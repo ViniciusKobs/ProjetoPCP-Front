@@ -65,7 +65,13 @@ async function onConfirm() {
 
       <v-card-actions class="pa-4">
         <v-spacer />
-        <v-btn variant="text" rounded="lg" class="text-none" :disabled="running" @click="open = false">
+        <v-btn
+          variant="text"
+          rounded="lg"
+          class="text-none"
+          :disabled="running"
+          @click="open = false"
+        >
           Voltar
         </v-btn>
         <v-btn

@@ -6,7 +6,8 @@
 defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
-  options: { type: Array, required: true },
+  /** Period selector items; without them the selector isn't shown. */
+  options: { type: Array, default: () => [] },
   selectWidth: { type: [String, Number], default: 144 },
   /** Hide the title/selector bar (e.g. while there's no report to filter). */
   hideHeader: { type: Boolean, default: false },
@@ -25,6 +26,7 @@ const selected = defineModel({ type: [String, Number] })
         </div>
 
         <v-select
+          v-if="options.length"
           v-model="selected"
           :items="options"
           :style="{ width: `${selectWidth}px` }"

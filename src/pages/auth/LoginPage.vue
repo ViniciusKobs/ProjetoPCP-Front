@@ -72,11 +72,7 @@ function onForgotPassword() {
       </v-col>
 
       <!-- Right panel - form -->
-      <v-col
-        cols="12"
-        md="6"
-        class="d-flex flex-column justify-center align-center bg-surface"
-      >
+      <v-col cols="12" md="6" class="d-flex flex-column justify-center align-center bg-surface">
         <v-sheet width="100%" max-width="420" class="pa-6 pa-sm-10">
           <!-- Mobile logo -->
           <div class="d-flex d-md-none justify-center mb-8">

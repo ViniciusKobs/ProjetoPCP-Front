@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import PageHeader from '../../components/layout/PageHeader.vue'
 import ReportTableCard from '../../components/reports/ReportTableCard.vue'
 import FormDialog from '../../components/forms/FormDialog.vue'
-import NewProductionOrderButton from '../../components/production-orders/NewProductionOrderButton.vue'
+import TableCreateButton from '../../components/reports/TableCreateButton.vue'
 import DetailsDialog from '../../components/dialogs/DetailsDialog.vue'
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog.vue'
 import { ORDER_PRIORITY_BY_NAME, ORDER_PRIORITY_LABELS } from '../../constants/orders'
@@ -17,14 +17,19 @@ import { useReportTable } from '../../composables/useReportTable'
 import { productionOrdersService } from '../../services/production-orders.service'
 import { fromApiTable, formatReportValue } from '../../utils/reports'
 import { PRODUCTION_ORDER_FILTERS } from './production-orders.filters'
-import { PRODUCTION_ORDER_EDIT_FIELDS, PRODUCTION_ORDER_FORM_FIELDS } from './production-orders.form'
+import {
+  PRODUCTION_ORDER_EDIT_FIELDS,
+  PRODUCTION_ORDER_FORM_FIELDS,
+} from './production-orders.form'
 import { PRODUCTION_ORDER_DETAILS_FIELDS } from './production-orders.details'
 
 // ProductionOrdersPage — create and track production orders, their queue and production.
 
 /** Pagination is the backend's: without `pagination` in its response, the footer is hidden. */
 async function fetchProductionOrders(params) {
-  return fromApiTable(await productionOrdersService.getProductionOrders(params), { title: 'Ordens de Produção' })
+  return fromApiTable(await productionOrdersService.getProductionOrders(params), {
+    title: 'Ordens de Produção',
+  })
 }
 
 const table = useReportTable({ fetch: fetchProductionOrders, filters: PRODUCTION_ORDER_FILTERS })
@@ -156,7 +161,10 @@ const rowActions = [
 
 <template>
   <div>
-    <PageHeader title="Ordens de Produção" description="Acompanhe as ordens de produção em um só lugar." />
+    <PageHeader
+      title="Ordens de Produção"
+      description="Acompanhe as ordens de produção em um só lugar."
+    />
 
     <ReportTableCard
       :page="table.page"
@@ -176,7 +184,7 @@ const rowActions = [
       @refresh="table.load"
     >
       <template #actions>
-        <NewProductionOrderButton @click="createOpen = true" />
+        <TableCreateButton label="Nova ordem" :callback="() => (createOpen = true)" />
       </template>
 
       <template #cell-numero="{ value }">
@@ -229,19 +237,21 @@ const rowActions = [
     >
       <template v-if="selected && pendingAction.key === 'start'">
         Iniciar a produção da ordem <strong>{{ selected.numero }}</strong>? Os materiais para
-        {{ formatReportValue(selected.quantidade_planejada, 'number') }} unidades de {{ selected.produto_codigo }}
+        {{ formatReportValue(selected.quantidade_planejada, 'number') }} unidades de
+        {{ selected.produto_codigo }}
         serão reservados no estoque.
       </template>
 
       <template v-else-if="selected && pendingAction.key === 'produce'">
-        Registrar a produção de um lote da ordem <strong>{{ selected.numero }}</strong>? Os materiais do lote
-        serão consumidos do estoque. Produzido até agora:
+        Registrar a produção de um lote da ordem <strong>{{ selected.numero }}</strong>? Os
+        materiais do lote serão consumidos do estoque. Produzido até agora:
         {{ formatReportValue(selected.quantidade_produzida, 'number') }} de
         {{ formatReportValue(selected.quantidade_planejada, 'number') }}.
       </template>
 
       <template v-else-if="selected && pendingAction.key === 'cancel'">
-        Cancelar a ordem <strong>{{ selected.numero }}</strong>? Ela sai da fila de produção e não pode ser retomada.
+        Cancelar a ordem <strong>{{ selected.numero }}</strong>? Ela sai da fila de produção e não
+        pode ser retomada.
         <template v-if="selected.status === 'em_producao'">
           Os materiais já reservados para ela continuam reservados no estoque.
         </template>

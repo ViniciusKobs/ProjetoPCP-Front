@@ -46,7 +46,10 @@ const saving = ref(false)
 // Fresh values each time the modal opens.
 watch(open, async (isOpen) => {
   if (!isOpen) return
-  values.value = { ...defaultFieldValues(props.fields), ...structuredClone(toRaw(props.initialValues)) }
+  values.value = {
+    ...defaultFieldValues(props.fields),
+    ...structuredClone(toRaw(props.initialValues)),
+  }
   await nextTick()
   form.value?.resetValidation()
 })

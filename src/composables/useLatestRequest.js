@@ -9,9 +9,9 @@ import { reactive } from 'vue'
  * @returns {{ data, loading, error, load }} reactive state + `load(...args)`
  *
  * @example
- * const orders = useLatestRequest(reportsService.getOrdersTable)
- * orders.load({ page: 1 })
- * // template: orders.loading, orders.data
+ * const materials = useLatestRequest(materialsService.getMaterials)
+ * materials.load({ page: 1 })
+ * // template: materials.loading, materials.data
  */
 export function useLatestRequest(fetcher) {
   let latestId = 0

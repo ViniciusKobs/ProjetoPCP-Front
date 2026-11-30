@@ -18,11 +18,11 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: pcp_db
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d pcp_db"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d pcp_db']
       interval: 3s
       timeout: 3s
       retries: 20
@@ -54,9 +54,9 @@ services:
       DATABASE_PORT: 5432
       DATABASE_NAME: pcp_db
       JWT_SECRET: local_secret_key_for_dev_only
-      SQLALCHEMY_DEBUG: "False"
+      SQLALCHEMY_DEBUG: 'False'
     ports:
-      - "8000:8000"
+      - '8000:8000'
     volumes:
       # Live-mount the source so --reload picks up backend changes.
       - ./backend:/app

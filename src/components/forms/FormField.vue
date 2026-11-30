@@ -28,7 +28,9 @@ const common = computed(() => ({
 // --- Server-side option search (`fetchOptions`) -------------------------------
 
 const isRemote = computed(() => typeof props.field.fetchOptions === 'function')
-const isAutocomplete = computed(() => props.field.type === 'select' && (props.field.searchable || isRemote.value))
+const isAutocomplete = computed(
+  () => props.field.type === 'select' && (props.field.searchable || isRemote.value),
+)
 
 const remoteOptions = ref([])
 /** Options already picked, kept so their labels still show after a new search. */
@@ -78,13 +80,17 @@ function onMenu(open) {
 function onSelect(value) {
   if (!isRemote.value) return
   const values = Array.isArray(value) ? value : [value]
-  pickedOptions.value = [...pickedOptions.value, ...remoteOptions.value]
-    .filter((option, i, all) => values.includes(option.value) && all.findIndex((o) => o.value === option.value) === i)
+  pickedOptions.value = [...pickedOptions.value, ...remoteOptions.value].filter(
+    (option, i, all) =>
+      values.includes(option.value) && all.findIndex((o) => o.value === option.value) === i,
+  )
 }
 
 const items = computed(() => {
   if (!isRemote.value) return props.field.options ?? []
-  const missing = pickedOptions.value.filter((picked) => !remoteOptions.value.some((o) => o.value === picked.value))
+  const missing = pickedOptions.value.filter(
+    (picked) => !remoteOptions.value.some((o) => o.value === picked.value),
+  )
   return [...remoteOptions.value, ...missing]
 })
 </script>
@@ -125,7 +131,13 @@ const items = computed(() => {
 
   <div v-else-if="field.type === 'radio'">
     <span class="text-body-2 font-weight-medium">{{ label }}</span>
-    <v-radio-group v-model="model" :rules="rules" hide-details="auto" density="compact" class="mt-1">
+    <v-radio-group
+      v-model="model"
+      :rules="rules"
+      hide-details="auto"
+      density="compact"
+      class="mt-1"
+    >
       <v-radio
         v-for="option in field.options"
         :key="String(option.value)"

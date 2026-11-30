@@ -9,7 +9,10 @@ defineProps({
 
 <template>
   <div class="chart-legend">
-    <div v-if="title" class="chart-legend__title text-caption text-medium-emphasis text-uppercase mb-1">
+    <div
+      v-if="title"
+      class="chart-legend__title text-caption text-medium-emphasis text-uppercase mb-1"
+    >
       {{ title }}
     </div>
 

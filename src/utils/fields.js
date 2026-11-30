@@ -53,21 +53,33 @@ export function defaultFieldValues(fields = []) {
 }
 
 export function isEmptyValue(value) {
-  return value === null || value === undefined || value === '' || value === false
-    || (Array.isArray(value) && !value.length)
+  return (
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    value === false ||
+    (Array.isArray(value) && !value.length)
+  )
 }
 
 /** Vuetify validation rules from a field's config. */
 export function fieldRules(field) {
   const rules = []
   if (field.required) {
-    rules.push((value) => (!isEmptyValue(value) && !(field.type === 'number' && Number.isNaN(value))) || 'Campo obrigatório')
+    rules.push(
+      (value) =>
+        (!isEmptyValue(value) && !(field.type === 'number' && Number.isNaN(value))) ||
+        'Campo obrigatório',
+    )
   }
   if (field.type === 'number') {
     const isSet = (value) => value !== null && value !== '' && value !== undefined
-    if (field.integer) rules.push((value) => !isSet(value) || Number.isInteger(value) || 'Informe um número inteiro')
-    if (field.min !== undefined) rules.push((value) => !isSet(value) || value >= field.min || `Mínimo ${field.min}`)
-    if (field.max !== undefined) rules.push((value) => !isSet(value) || value <= field.max || `Máximo ${field.max}`)
+    if (field.integer)
+      rules.push((value) => !isSet(value) || Number.isInteger(value) || 'Informe um número inteiro')
+    if (field.min !== undefined)
+      rules.push((value) => !isSet(value) || value >= field.min || `Mínimo ${field.min}`)
+    if (field.max !== undefined)
+      rules.push((value) => !isSet(value) || value <= field.max || `Máximo ${field.max}`)
   }
   return rules
 }
