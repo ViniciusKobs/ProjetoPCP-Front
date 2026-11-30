@@ -5,6 +5,7 @@ import { ordersRoutes } from './routes/orders.routes'
 import { productsRoutes } from './routes/products.routes'
 import { productionOrdersRoutes } from './routes/production-orders.routes'
 import { materialsRoutes } from './routes/materials.routes'
+import { importsRoutes } from './routes/imports.routes'
 import { authGuard } from '../middleware/auth.guard'
 
 const routes = [
@@ -23,6 +24,7 @@ const routes = [
       ...productsRoutes,
       ...productionOrdersRoutes,
       ...materialsRoutes,
+      ...importsRoutes,
     ],
   },
   {

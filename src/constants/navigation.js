@@ -11,6 +11,7 @@ export const NAV_SECTIONS = [
       { title: 'Produtos', icon: 'mdi-package-variant-closed', to: '/products' },
       { title: 'Ordens de Produção', icon: 'mdi-factory', to: '/production-orders' },
       { title: 'Materiais e Estoque', icon: 'mdi-warehouse', to: '/materials' },
+      { title: 'Importação', icon: 'mdi-database-import-outline', to: '/imports' },
     ],
   },
 ]
