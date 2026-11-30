@@ -5,10 +5,6 @@ principais arquivos fazem, e detalha cada página da aplicação.
 
 Para instalação, variáveis de ambiente e como rodar o projeto, veja o [README](../README.md).
 
-> **Capturas de tela:** cada página tem um espaço reservado. Salve a imagem em
-> `docs/screenshots/` com o nome indicado e descomente a linha `![...](...)` logo abaixo do
-> espaço reservado (removendo a linha do aviso).
-
 ---
 
 ## Sumário
@@ -362,18 +358,14 @@ vêm do arquivo `*.filters.js` de cada página (texto, data, seleção simples o
 com busca no backend). Ao aplicar, cada filtro preenchido vira um parâmetro de query na requisição
 da tabela, e o botão passa a mostrar quantos filtros estão ativos. **Limpar** remove todos.
 
-> 📷 **Captura de tela — modal de filtros:** `docs/screenshots/filtros.png`
-
-<!-- ![Modal de filtros](screenshots/filtros.png) -->
+![Modal de filtros](screenshots/filtros.png)
 
 **Notificações (toasts)** (`AppToast` + `toast.store`): mensagens que aparecem no canto da tela e
 somem sozinhas. A maioria vem do próprio backend: o `api.js` exibe o `info.message` de cada
 resposta, com a cor conforme o tipo (verde para sucesso, laranja para aviso, vermelho para erro).
 Por exemplo, "Pedido criado com sucesso" ou a mensagem de erro de uma validação.
 
-> 📷 **Captura de tela — notificação:** `docs/screenshots/toast.png`
-
-<!-- ![Notificação](screenshots/toast.png) -->
+![Notificação](screenshots/toast.png)
 
 ---
 
@@ -391,9 +383,7 @@ pequenas) e formulário à direita.
 - **Esqueceu a senha?** mostra um aviso de "em desenvolvimento" (o backend ainda não tem
   recuperação de senha).
 
-> 📷 **Captura de tela:** `docs/screenshots/login.png`
-
-<!-- ![Login](screenshots/login.png) -->
+![Login](screenshots/login.png)
 
 ---
 
@@ -410,9 +400,7 @@ Criação de uma nova conta.
   logado automaticamente.
 - **Entrar** volta para o login.
 
-> 📷 **Captura de tela:** `docs/screenshots/cadastro.png`
-
-<!-- ![Cadastro](screenshots/cadastro.png) -->
+![Cadastro](screenshots/cadastro.png)
 
 ---
 
@@ -428,9 +416,7 @@ Página inicial após o login.
   aparecem vazios ("Relatório não implementado"). Quando as rotas existirem, basta criar o service
   e alimentar os componentes.
 
-> 📷 **Captura de tela:** `docs/screenshots/visao-geral.png`
-
-<!-- ![Visão geral](screenshots/visao-geral.png) -->
+![Visão geral](screenshots/visao-geral.png)
 
 ---
 
@@ -453,13 +439,9 @@ Gerenciamento dos pedidos de venda.
   - **Ver detalhes** (`GET /order/{id}`): mostra os dados do pedido e o nome do cliente.
   - **Editar** (`PUT /order/{id}/priority`): o backend só permite alterar a **prioridade**.
 
-> 📷 **Captura de tela — listagem:** `docs/screenshots/pedidos.png`
+![Pedidos](screenshots/pedidos.png)
 
-<!-- ![Pedidos](screenshots/pedidos.png) -->
-
-> 📷 **Captura de tela — modal "Novo pedido":** `docs/screenshots/pedidos-novo.png`
-
-<!-- ![Novo pedido](screenshots/pedidos-novo.png) -->
+![Novo pedido](screenshots/pedidos-novo.png)
 
 ---
 
@@ -476,13 +458,9 @@ formulário de criação nem de edição.
 - **Ver detalhes** (`GET /product/{id}`): dados do produto e, logo abaixo, a **estrutura do
   produto** (`GET /product/{id}/structure`) — a tabela de materiais que o compõem.
 
-> 📷 **Captura de tela — listagem:** `docs/screenshots/produtos.png`
+![Produtos](screenshots/produtos.png)
 
-<!-- ![Produtos](screenshots/produtos.png) -->
-
-> 📷 **Captura de tela — detalhes com estrutura:** `docs/screenshots/produtos-detalhes.png`
-
-<!-- ![Detalhes do produto](screenshots/produtos-detalhes.png) -->
+![Detalhes do produto](screenshots/produtos-detalhe.png)
 
 ---
 
@@ -516,13 +494,9 @@ Acompanhamento da fila de produção. É a página com mais ações.
   Iniciar, registrar lote e cancelar pedem **confirmação** em um modal que explica o efeito no
   estoque.
 
-> 📷 **Captura de tela — listagem:** `docs/screenshots/ordens-producao.png`
+![Ordens de Produção](screenshots/ordens-producao.png)
 
-<!-- ![Ordens de Produção](screenshots/ordens-producao.png) -->
-
-> 📷 **Captura de tela — confirmação de ação:** `docs/screenshots/ordens-producao-confirmar.png`
-
-<!-- ![Confirmar ação](screenshots/ordens-producao-confirmar.png) -->
+![Confirmar ação](screenshots/ordens-producao-confirmar.png)
 
 ---
 
@@ -543,13 +517,9 @@ Consulta dos materiais e controle do estoque. Os materiais são criados pela pá
   - **Dar entrada no estoque** (`PUT /material/{id}/stock/add/{quantidade}`): informa uma
     quantidade inteira (mínimo 1) a ser somada ao estoque.
 
-> 📷 **Captura de tela — listagem:** `docs/screenshots/materiais.png`
+![Materiais e Estoque](screenshots/materiais.png)
 
-<!-- ![Materiais e Estoque](screenshots/materiais.png) -->
-
-> 📷 **Captura de tela — detalhes com estoque:** `docs/screenshots/materiais-detalhes.png`
-
-<!-- ![Detalhes do material](screenshots/materiais-detalhes.png) -->
+![Detalhes do material](screenshots/materiais-detalhes.png)
 
 ---
 
@@ -576,13 +546,9 @@ Visão mensal das datas importantes de pedidos e ordens de produção.
 - **Clicar em um dia** abre um modal com os pedidos e OPs daquele dia, agrupados por tipo, com
   produto, quantidade, pedido relacionado e status.
 
-> 📷 **Captura de tela — calendário:** `docs/screenshots/calendario.png`
+![Calendário](screenshots/calendario.png)
 
-<!-- ![Calendário](screenshots/calendario.png) -->
-
-> 📷 **Captura de tela — modal do dia:** `docs/screenshots/calendario-dia.png`
-
-<!-- ![Dia do calendário](screenshots/calendario-dia.png) -->
+![Dia do calendário](screenshots/calendario-dia.png)
 
 ---
 
@@ -612,9 +578,7 @@ recursos, materiais, produtos, estoque, pedidos e OPs entram no sistema.
   (ex.: "Item 3 › codigo: campo obrigatório").
 - Arquivos de exemplo ficam em `backend/seeds/`.
 
-> 📷 **Captura de tela:** `docs/screenshots/importacao.png`
-
-<!-- ![Importação](screenshots/importacao.png) -->
+![Importação](screenshots/importacao.png)
 
 ---
 

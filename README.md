@@ -97,6 +97,9 @@ origem.
 
 ## Estrutura do projeto
 
+Para uma explicação detalhada de cada diretório, do fluxo de navegação e de cada página (com
+capturas de tela), veja [docs/ESTRUTURA.md](docs/ESTRUTURA.md).
+
 ```
 src/
 ├── components/     Componentes reutilizáveis (layout, diálogos, formulários, tabelas/gráficos de relatório)
