@@ -10,6 +10,12 @@ export const authRoutes = [
         meta: { guestOnly: true },
       },
       {
+        path: 'register',
+        name: 'Register',
+        component: () => import('../../pages/auth/RegisterPage.vue'),
+        meta: { guestOnly: true },
+      },
+      {
         path: 'forgot-password',
         name: 'ForgotPassword',
         component: () => import('../../pages/auth/ForgotPasswordPage.vue'),

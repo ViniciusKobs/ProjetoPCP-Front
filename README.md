@@ -11,6 +11,7 @@ A interface é em português; o código, os comentários e as mensagens de commi
 | Página                  | Rota                 | O que faz                                                                                      |
 | ----------------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
 | **Login**               | `/auth/login`        | Login com JWT (`POST /auth/login`); a sessão fica salva no `localStorage`                      |
+| **Cadastro**            | `/auth/register`     | Criação de conta (`POST /auth/signin`); o usuário já entra logado                              |
 | **Visão geral**         | `/dashboard`         | Gráficos e tabela vazios, aguardando rotas de relatório no backend                             |
 | **Pedidos**             | `/orders`            | Pedidos de venda: listagem, filtros, detalhes, novo pedido e prioridade                        |
 | **Produtos**            | `/products`          | Produtos: listagem, filtros, detalhes e estrutura do produto (materiais)                       |

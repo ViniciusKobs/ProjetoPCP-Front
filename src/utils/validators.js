@@ -6,5 +6,8 @@
 export const validators = {
   required: (value) => (!value && value !== 0 ? 'Campo obrigatório' : null),
 
+  minLength: (min) => (value) =>
+    value && value.length < min ? `Mínimo de ${min} caracteres` : null,
+
   email: (value) => (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? 'E-mail inválido' : null),
 }
