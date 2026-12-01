@@ -1,17 +1,15 @@
 # Quadro Trello — Projeto PCP
 
-Quadro simulado do projeto PCP (**PCP-Back** + **PCP-Front**), montado a partir do histórico de commits dos dois repositórios. Cada card é uma entrega do projeto; os commits listados em cada um são os que a implementaram.
+Quadro simulado do projeto PCP, montado a partir do histórico de desenvolvimento dos dois repositórios:
 
-- **Backend:** [ProjetoPCP-Back](https://github.com/PedroBaumhardt/ProjetoPCP-Back), FastAPI + SQLAlchemy async + PostgreSQL, de 09/11/2026 a 29/11/2026
-- **Frontend:** ProjetoPCP-Front, Vue 3 + Vite + Vuetify + Pinia, de 09/11/2026 a 30/11/2026
+- **Backend:** [ProjetoPCP-Back](https://github.com/PedroBaumhardt/ProjetoPCP-Back), o servidor e as regras de negócio
+- **Frontend:** ProjetoPCP-Front, o sistema web usado pela equipe de planejamento
 
-Os cards de backend usam o prefixo `BE-` e os de frontend, `FE-`.
-
-| Lista             | Backend | Frontend |
-|-------------------|:-------:|:--------:|
-| 📋 Backlog        | 9       | 7        |
-| 🚧 Em desenvolvimento | 0   | 0        |
-| ✅ Concluído      | 28      | 20       |
+| Lista                 | Backend | Frontend |
+|-----------------------|:-------:|:--------:|
+| 📋 Backlog            | 8       | 7        |
+| 🚧 Em desenvolvimento | 0       | 0        |
+| ✅ Concluído          | 12      | 12       |
 
 ---
 
@@ -19,113 +17,105 @@ Os cards de backend usam o prefixo `BE-` e os de frontend, `FE-`.
 
 ### Backend
 
-#### BE-29 · Rotas de relatórios para o dashboard
+#### Relatórios para o painel inicial
 `backend` `relatórios`
 
-O dashboard do frontend já tem os componentes de relatório (gráficos de pizza mensal/anual e tabela de pedidos), mas eles mostram "Relatório não implementado" porque a API não tem as rotas.
+O painel inicial precisa de dados de vendas por mês e por ano, e de um resumo dos pedidos.
 
-- [ ] `GET /reports/charts/sales?month=&year=` no formato de relatório de gráfico (`title`, `header`, `chart`)
-- [ ] `GET /reports/tables/orders` no formato de tabela (`TableView` com header declarado)
+**Critérios de aceite**
+- Vendas do mês e do ano selecionados, prontas para exibir em gráfico
+- Resumo dos pedidos para exibir em tabela
 
-#### BE-30 · Paginação nas listagens
+#### Listagens em páginas
 `backend` `listagens`
 
-As rotas `/all` devolvem todas as linhas e ignoram os parâmetros `page` e `limit`. Com mais dados, as listagens precisam vir paginadas.
+Com o crescimento da base, as listagens não devem trazer todos os registros de uma vez.
 
-- [ ] Aceitar `page` e `limit` em todas as rotas `/all`
-- [ ] Devolver o total de registros junto da tabela
+**Critérios de aceite**
+- As listagens são entregues em páginas, com o total de registros
 
-#### BE-31 · Recuperação de senha
-`backend` `auth`
+#### Recuperação de senha
+`backend` `acesso`
 
-Hoje não há como recuperar uma senha esquecida.
+O usuário que esqueceu a senha deve conseguir criar uma nova sem precisar de outra pessoa.
 
-- [ ] Rota para solicitar a recuperação, com envio de token por e-mail
-- [ ] Rota para definir a nova senha a partir do token, com as mesmas regras do cadastro
+**Critérios de aceite**
+- O usuário pede a recuperação e recebe um link por e-mail
+- A nova senha segue as mesmas regras do cadastro
 
-#### BE-32 · Autorização por perfil de usuário
-`backend` `auth`
+#### Perfis de acesso
+`backend` `acesso`
 
-O `UserModel` já tem o campo `role` e o token o carrega, mas nenhuma rota restringe acesso por perfil.
+Nem todo usuário deve poder importar dados ou mexer na fila de produção.
 
-- [ ] Definir os perfis (ex.: administrador, operador)
-- [ ] Restringir importação e operações da fila de produção por perfil
+**Critérios de aceite**
+- Perfis definidos (ex.: administrador e operador)
+- Importação e operações da fila liberadas apenas para os perfis autorizados
 
-#### BE-33 · Cancelamento de pedido
-`backend` `pedidos`
+#### Ajustes no cancelamento
+`backend` `pedidos` `ordens de produção` `estoque`
 
-O pedido tem o status `cancelado`, mas não há rota que o cancele. Hoje só a ordem de produção pode ser cancelada.
+Hoje não é possível cancelar um pedido, e ao cancelar uma ordem já iniciada os materiais reservados para ela continuam presos.
 
-- [ ] `PUT /order/{id}/cancel`, cancelando também a ordem de produção vinculada
+**Critérios de aceite**
+- Um pedido pode ser cancelado, cancelando junto a sua ordem de produção
+- Ao cancelar uma ordem iniciada, o material reservado e não usado volta para o estoque
 
-#### BE-34 · Header e filtros para recursos e estruturas de produto
+#### Consulta de recursos
 `backend` `listagens`
 
-Pedidos, produtos, ordens de produção, materiais e clientes já têm header declarado; `GET /resource/all` e `GET /product-structure/all` ainda montam a tabela a partir das linhas.
+A consulta de recursos (máquinas e postos de trabalho) deve ter as mesmas buscas e ordenação das outras listagens.
 
-- [ ] Header declarado para recursos e estruturas
-- [ ] Filtros e `order_by` nas duas listagens
-
-#### BE-35 · Notificações
+#### Notificações
 `backend`
 
-O frontend tem o espaço de notificações no header esperando uma API.
+Avisar a equipe sobre acontecimentos importantes sem que ela precise procurar.
 
-- [ ] Gerar notificações para eventos relevantes (ordem concluída, estoque insuficiente no start, pedido atrasado)
-- [ ] Rotas para listar e marcar como lidas
+**Critérios de aceite**
+- Notificação quando uma ordem é concluída, quando falta material para iniciar uma ordem e quando um pedido está atrasado
+- Notificações podem ser marcadas como lidas
 
-#### BE-36 · Liberar estoque reservado ao cancelar ordem
-`backend` `estoque` `ordens de produção`
-
-O `start` reserva os materiais da ordem, mas o `cancel` de uma ordem `em_producao` não devolve ao estoque livre o que foi reservado e ainda não foi consumido.
-
-- [ ] No cancelamento, liberar a reserva restante de cada material da estrutura
-
-#### BE-37 · Testes automatizados
+#### Testes automatizados
 `backend` `qualidade`
 
-O projeto não tem testes. Prioridade para as regras do `ProductionOrderService`: fila, recálculo de datas, reserva e consumo por lote.
-
-- [ ] Configurar pytest com banco de testes
-- [ ] Testes do ciclo da ordem de produção e da importação
+Garantir que as regras de produção continuem funcionando a cada mudança, começando pela fila, pelas datas previstas e pelo controle de estoque.
 
 ### Frontend
 
-#### FE-21 · Relatórios reais no dashboard
-`frontend` `dashboard` · depende de **BE-29**
+#### Painel inicial com dados reais
+`frontend` `painel` · depende de **Relatórios para o painel inicial**
 
-Alimentar os gráficos de pizza e a tabela de pedidos do dashboard com as rotas de relatório quando elas existirem.
+Os gráficos de vendas e a tabela de pedidos do painel já estão prontos e só aguardam os dados.
 
-#### FE-22 · Paginação real nas tabelas
-`frontend` `tabelas` · depende de **BE-30**
+#### Listagens em páginas
+`frontend` `listagens` · depende de **Listagens em páginas** (backend)
 
-O `ReportTableCard` já tem paginação, mas hoje ela é sobre todas as linhas recebidas. Passar a enviar `page` e `limit` e usar o total da API.
+As tabelas devem buscar uma página de cada vez e mostrar o total de registros.
 
-#### FE-23 · Telas de recuperação de senha
-`frontend` `auth` · depende de **BE-31**
+#### Telas de recuperação de senha
+`frontend` `acesso` · depende de **Recuperação de senha** (backend)
 
-As páginas `ForgotPasswordPage` e `ResetPasswordPage` já existem no roteador, mas estão vazias. Falta também o link "Esqueci minha senha" na tela de login.
+Link "Esqueci minha senha" na tela de login e telas para pedir a recuperação e definir a nova senha.
 
-#### FE-24 · Página 404
+#### Página não encontrada
 `frontend`
 
-`NotFound.vue` ainda é um placeholder. Mostrar mensagem e botão de volta para o dashboard.
+Ao acessar um endereço que não existe, mostrar uma mensagem amigável com um botão para voltar ao início.
 
-#### FE-25 · Página de recursos
-`frontend` · depende de **BE-34**
+#### Tela de recursos
+`frontend` · depende de **Consulta de recursos**
 
-A API já tem `GET /resource/all` e `GET /resource/{id}`, mas não há página para recursos (máquinas e postos de trabalho) no frontend.
+Tela para consultar as máquinas e postos de trabalho da fábrica.
 
-#### FE-26 · Notificações no header
-`frontend` · depende de **BE-35**
+#### Notificações
+`frontend` · depende de **Notificações** (backend)
 
-O sino do header ainda não vem da API (TODO em `AppHeader.vue`).
+Exibir as notificações no sino do topo da tela.
 
-#### FE-27 · Testes automatizados
+#### Testes automatizados
 `frontend` `qualidade`
 
-- [ ] Configurar Vitest
-- [ ] Testes de `utils/` (filtros, ordenação, datas, validadores) e dos componentes genéricos de tabela e formulário
+Testes das partes reaproveitadas em todas as telas: tabelas, filtros, formulários e datas.
 
 ---
 
@@ -139,409 +129,186 @@ _Nenhum card em desenvolvimento._
 
 ### Backend
 
-#### BE-01 · Setup do projeto FastAPI
-`backend` `infra`
+#### Base do servidor
+`backend` `infra` · concluído em 28/11
 
-Estrutura inicial da API: entrypoint FastAPI, roteador central, gerência de dependências com `uv` e organização em `app/cmd` e `app/core`.
+Preparar o projeto do servidor, a organização do código e o banco de dados, de forma que qualquer pessoa da equipe consiga rodar o sistema na própria máquina.
 
-Commits: `50b0460` Init
+#### Banco de dados da produção
+`backend` `banco` · concluído em 24/11
 
-#### BE-02 · Arquitetura em camadas e classes base
-`backend` `arquitetura`
+Definir como as informações da fábrica são guardadas: recursos, materiais, produtos, roteiros de fabricação, estrutura dos produtos, estoque, clientes, pedidos, ordens de produção e usuários.
 
-Definir o fluxo `Router → Controller → Service → Repository → Model` e as classes genéricas que todas as entidades estendem.
+#### Importação de dados por arquivo
+`backend` `importação` · concluído em 21/11
 
-- [x] `BaseModel` com `id` UUID, `created_at` e `updated_at`
-- [x] `BaseRepository[T]` e `BaseService[T]` com CRUD genérico
-- [x] `BaseController`
+Permitir carregar os cadastros e movimentos da empresa a partir de arquivos, na ordem: recursos, materiais, produtos, estruturas, estoque, pedidos e ordens de produção.
 
-Commits: `7ef8a3c`, `b7bb2bf` BaseClasses + Starting Models · `f5d24be` CRUD Repositories
+**Critérios de aceite**
+- Se algum item do arquivo tiver erro, nada é importado e o sistema informa o que corrigir
+- Arquivos de exemplo disponíveis para testes
 
-#### BE-03 · Conexão com PostgreSQL e configuração por ambiente
-`backend` `infra`
+#### Cadastro e login de usuários
+`backend` `acesso` · concluído em 29/11
 
-- [x] `Settings` lendo o `.env` e `.env.example` com as variáveis
-- [x] Engine e sessão async (`asyncpg`) injetadas por requisição (`SessionDep`)
-- [x] `lifespan` da aplicação
-- [x] `docker-compose` do banco para desenvolvimento
+Apenas usuários cadastrados acessam o sistema.
 
-Commits: `587bcdf` DB + .env + Constraint fix at models · `e718e2d` .env.example · `30e8284` docker compose do banco
+**Critérios de aceite**
+- Cadastro com e-mail e senha forte (8+ caracteres, com maiúscula, minúscula, número e caractere especial)
+- Login liberando o acesso às demais funções; sem login, nada é acessível
 
-#### BE-04 · Migrations com Alembic
-`backend` `banco`
+#### Consulta dos cadastros
+`backend` `listagens` · concluído em 29/11
 
-Alembic configurado para ler a URL do banco do `Settings` e o metadata do `BaseModel`, com a migration inicial de todas as tabelas.
+Disponibilizar a consulta de recursos, materiais, produtos, estruturas, clientes, pedidos e ordens de produção, tanto em lista quanto o detalhe de cada registro, num formato pronto para exibir em tabela.
 
-Commits: `b4c3fdf` Alembic · `86248f6` Migration
+**Critérios de aceite**
+- Todas as respostas seguem o mesmo padrão, com mensagem de sucesso ou erro
+- É possível consultar os materiais que compõem cada produto
 
-#### BE-05 · Modelagem do domínio PCP
-`backend` `banco`
+#### Pedidos de venda
+`backend` `pedidos` · concluído em 29/11
 
-Modelar as entidades do PCP. A primeira versão (receitas, passos e entradas/saídas) foi refeita para seguir o layout dos arquivos de importação.
+Registrar os pedidos dos clientes.
 
-- [x] Recurso, Material, Produto, Roteiro, Passo do roteiro
-- [x] Estrutura de produto e Componente
-- [x] Estoque, Cliente, Pedido, Ordem de produção, Usuário
-- [x] Repositório para cada entidade
+**Critérios de aceite**
+- Ao criar um pedido, a ordem de produção dele é criada automaticamente
+- A prioridade do pedido pode ser alterada (baixa, normal ou alta)
 
-Commits: `b92d422` Models · `4574516` DB new Tables · `c6d4660`, `057963f` DB Refactor
+#### Ciclo da ordem de produção
+`backend` `ordens de produção` · concluído em 28/11
 
-#### BE-06 · Importação de dados via JSON
-`backend` `importação`
+Acompanhar a ordem de produção do início ao fim: liberada → em produção → concluída, ou cancelada.
 
-Rotas `POST /import/<arquivo>` que recebem um JSON (array de objetos), validam o layout e gravam tudo numa transação: se um item falha, nada é importado.
+**Critérios de aceite**
+- A quantidade da ordem não pode ser menor que o lote mínimo do produto
+- A produção é registrada lote a lote; ao atingir a quantidade planejada a ordem é concluída sozinha
+- A prioridade da ordem pode ser alterada
 
-- [x] Recursos, materiais, produtos (com roteiro e passos), estruturas (com componentes), estoque, pedidos (cliente buscado ou criado pelo nome) e ordens de produção
-- [x] Layout validado com Pydantic (`422` com a lista de erros)
-- [x] Regras de domínio: códigos inexistentes, pedido de produto inativo, ordem abaixo do lote mínimo, ordem de produto diferente do pedido (`400`)
-- [x] Retorno `{ "imported": n }`
+#### Controle de estoque
+`backend` `estoque` · concluído em 25/11
 
-Commits: `74b2994` Starting Import endpoint · `bda8aa8` Starting import · `19593f2` Finalizando import · `d2de6b7` Fixes
+Garantir que não falte material para o que já foi iniciado.
 
-#### BE-07 · Arquivos seed para importação
-`backend` `importação`
+**Critérios de aceite**
+- Ao iniciar uma ordem, os materiais necessários ficam reservados
+- Cada lote produzido consome o material reservado
+- Entrada de material no estoque
 
-Arquivos de exemplo em `seeds/` para popular o banco na ordem de importação.
+#### Fila de produção com datas previstas
+`backend` `ordens de produção` · concluído em 27/11
 
-Commits: `aeaabd9` Arquivos SEED para importação criados
+As ordens de produção ficam numa fila, e o sistema calcula quando cada uma vai começar e terminar.
 
-#### BE-08 · Cadastro e login com JWT
-`backend` `auth`
+**Critérios de aceite**
+- Cada ordem começa quando a anterior termina, considerando o tempo de fabricação do produto
+- Ao mudar uma ordem de posição, cancelar ou concluir, as datas das demais são recalculadas
 
-- [x] `POST /auth/signin` (cadastro) e `POST /auth/login`, ambos devolvendo o token
-- [x] Senha com hash bcrypt (`pwdlib`)
-- [x] Regras de senha: 8+ caracteres, no máximo 72 bytes, maiúscula, minúscula, número e caractere especial
-- [x] Geração de token por porta + adapter (`TokenPort` / `JWTTokenAdapter`)
+#### Numeração automática
+`backend` `pedidos` `ordens de produção` · concluído em 29/11
 
-Commits: `c9111ed`, `c3ec23f` Login + Views · `d2de6b7` Fixes · `008ac57` Melhorias nas rotas
+Pedidos, ordens de produção, produtos, materiais e recursos recebem o código automaticamente (ex.: PED-0001, OP-0001), sem o usuário precisar informar. Os códigos vindos da importação são mantidos.
 
-#### BE-09 · Envelope padrão de resposta
-`backend` `api`
+#### Buscas e ordenação nas listagens
+`backend` `listagens` · concluído em 29/11
 
-Toda resposta segue o mesmo formato (`data`, `info.message`, `info.type`, `error`), com `SuccessView` e `ErrorView`.
+Permitir encontrar rapidamente o que se procura nas listagens de pedidos, produtos, materiais e ordens de produção.
 
-Commits: `c9111ed` Login + Views · `c8bb063` correcao na resposta das views · `763fd12` Correcao no encoder das respostas nas views
+**Critérios de aceite**
+- Busca pelos principais campos de cada listagem (número, código, produto, datas, status, prioridade, tipo)
+- Ordenação por qualquer coluna; status e prioridade seguem a ordem do processo, não a alfabética
+- Ordens de produção aparecem, por padrão, na ordem da fila
 
-#### BE-10 · Listagens em formato de tabela (TableView)
-`backend` `api`
+#### Documentação da API
+`backend` `docs` · concluído em 28/11
 
-As rotas `/all` devolvem os dados em formato tabular (`TableSchema` / `TableView`), prontos para o frontend montar as tabelas.
-
-- [x] Montagem da tabela a partir da lista de registros
-- [x] Correção do crash com tabelas vazias
-
-Commits: `f122204`, `dbc4dc7` Table View · `0bde3f4` Correção crash na exibição de tabelas vazias · `c86802f`, `5d6aad4` Correções no table schema
-
-#### BE-11 · Middleware de autenticação
-`backend` `auth`
-
-Middleware que exige `Authorization: Bearer <token>` em todas as rotas, exceto login e cadastro, respondendo `401` para token ausente, inválido ou expirado.
-
-Commits: `c74efb1` Auth middleware · `72e35f0` Movi a pasta de middlewares · `857338e` Corrigido erro bloqueante por import errado · `8115a29` Metodo estatico no middleware
-
-#### BE-12 · Rotas de consulta de todos os recursos
-`backend` `api`
-
-`GET /all` e `GET /{id}` para recursos, materiais, produtos, estruturas de produto, pedidos e ordens de produção, com controller e service de cada um. As rotas `/all` passaram depois a receber os query params.
-
-Commits: `ddb3eff` Created route modules · `c74efb1` All GetAll and GetID · `008ac57` Melhorias nas rotas · `a0fe1af` Get all melhores · `6668f9c` Correção bug do ultimo commit
-
-#### BE-13 · Criação de ordem de produção
-`backend` `ordens de produção`
-
-`POST /production-order/` cria a ordem no status `liberada`, exigindo `quantidade_planejada ≥ lote_minimo` do produto.
-
-Commits: `2c3ae2c` Inicio de implementação de rotas mais complexas · `746c4d3` Create ordem producao
-
-#### BE-14 · Prioridade de pedidos e ordens de produção
-`backend` `pedidos` `ordens de produção`
-
-`PUT /order/{id}/priority` e `PUT /production-order/{id}/priority`, com um vocabulário único em toda a API: `baixa`, `normal`, `alta`.
-
-Commits: `2c3ae2c` · `746c4d3` · `14474aa` Finalizando codigo
-
-#### BE-15 · Iniciar e cancelar ordem de produção
-`backend` `ordens de produção`
-
-- [x] `PUT /production-order/{id}/start`: `liberada → em_producao`
-- [x] `PUT /production-order/{id}/cancel`: cancela a ordem (exceto concluída), tira da fila e recalcula as datas das seguintes
-
-Commits: `a77679e` Cancel endpoint + Start endpoint implemented · `b80be6d` Correção comportamento do cancel
-
-#### BE-16 · Reserva de estoque e entrada de material
-`backend` `estoque`
-
-- [x] O `start` reserva `qtd_por_unidade × quantidade_planejada` de cada material da estrutura do produto
-- [x] `PUT /material/{id}/stock/add/{amount}` para entrada de estoque
-- [x] `GET /material/{id}/stock`
-
-Commits: `87c3c0c` Endpoint de start agora reserva materiais + endpoint pra aumentar quantidade no estoque
-
-#### BE-17 · Fila de programação com recálculo de datas
-`backend` `ordens de produção`
-
-As ordens na fila têm posição única `≥ 0` (`-1` fica fora da fila). Entrar, sair ou mudar de posição recalcula em cascata as datas previstas de início e fim: cada ordem começa quando a anterior termina, usando o tempo de produção do roteiro.
-
-- [x] Índice único parcial em `sequencia_programacao` (migration)
-- [x] `PUT /production-order/{id}/sequence-number` para reposicionar na fila
-
-Commits: `b80be6d` Funções auxiliares em ProductionOrderService.py · `f3d5ec2`, `342a7af` update_sequence_number
-
-#### BE-18 · Produção por lote
-`backend` `ordens de produção` `estoque`
-
-`PUT /production-order/{id}/produce` produz um lote (`lote_minimo` do produto) por chamada, consumindo da reserva. O último lote é parcial, de modo que o total consumido feche com o reservado. Ao atingir a quantidade planejada, a ordem é concluída e recebe `data_conclusao`.
-
-Commits: `3390eb5` Iniciando Produce · `b9c6c7b` Terminei ProductionOrderService
-
-#### BE-19 · Criação de pedido com ordem de produção vinculada
-`backend` `pedidos`
-
-`POST /order/` cria o pedido como `pendente` e, junto, a ordem de produção vinculada pelo número do pedido.
-
-Commits: `14474aa` Finalizando codigo
-
-#### BE-20 · Documentação da API e collection do Postman
-`backend` `docs`
-
-README com stack, arquitetura, setup, autenticação, formato de resposta, endpoints e regras do ciclo da ordem de produção; collection do Postman com todas as rotas.
-
-Commits: `baba1d8` README · `01eaf0c` Postman collection
-
-#### BE-21 · Rotas de cliente
-`backend` `clientes`
-
-`GET /client/all` (com header declarado) e `GET /client/{id}`, usados pelo formulário de pedido no frontend.
-
-Commits: `058c0b7` Rotas de cliente · `081d80e` Header declarado para a tabela de clientes (PR #3)
-
-#### BE-22 · Headers declarados para as tabelas
-`backend` `api` · PR #1
-
-`TableView` aceita um header com `label`, `type` e `hidden` de cada coluna. A tabela sai só com as colunas do header, na ordem dele, mesmo sem linhas. Os tipos são os que o frontend sabe exibir (`uuid`, `text`, `number`, `currency`, `ratio`, `date`, `list`, `enum`).
-
-Commits: `49dddd1` Headers declarados para as tabelas · `b906fc4` Comentarios em portugues e sem docstrings
-
-#### BE-23 · Códigos gerados pelo banco
-`backend` `banco` · PR #2
-
-Recursos (`R01`), materiais (`M001`), produtos (`P001`), pedidos (`PED-0001`) e ordens de produção (`OP-0001`) passam a ter o código gerado por sequence no Postgres. Códigos informados na importação são mantidos e adiantam a sequence (trigger + advisory lock). O número fica opcional em `POST /order/` e `POST /production-order/`.
-
-Commits: `e5c9bad` Codigos gerados pelo banco · `d9210d5` Alinhamento dos comentarios
-
-#### BE-24 · Filtros e ordenação na listagem de pedidos
-`backend` `pedidos` · PR #4
-
-- [x] Filtros por número (contém), produto, datas (igual) e prioridade/status (vários valores separados por vírgula)
-- [x] `order_by=coluna` / `order_by=-coluna`, com prioridade e status na ordem do fluxo
-
-Commits: `3182feb` Filtros na listagem de pedidos · `9ea46dc` Ordenacao na listagem de pedidos
-
-#### BE-25 · Produtos: header, filtros e rota de estrutura
-`backend` `produtos` · PR #5
-
-- [x] Header declarado em `GET /product/all`
-- [x] Filtros por código e descrição
-- [x] `GET /product/{id}/structure`: componentes do produto (material, quantidade, perda) em formato de tabela
-
-Commits: `d7c4242` · `e699ef8` · `963499d`
-
-#### BE-26 · Ordens de produção: header, filtros e ordenação
-`backend` `ordens de produção` · PR #6
-
-- [x] Header declarado e filtros por número, pedido, produto, datas, prioridade e status
-- [x] `order_by` com ordens fora da fila e valores vazios sempre no fim
-- [x] Sem `order_by`, a listagem segue a fila de programação
-
-Commits: `8122ab3` · `6a31bd8` · `fedddae`
-
-#### BE-27 · Materiais: header, filtros e ordenação
-`backend` `materiais` · PR #7
-
-Header declarado, filtros por código, descrição e tipo, e `order_by` em `GET /material/all`.
-
-Commits: `7cff313` Header, filtros e ordenacao na listagem de materiais
-
-#### BE-28 · Padronização do código
-`backend` `qualidade`
-
-Comentários em português no formato `# --`, sem docstrings e sem comentários redundantes.
-
-Commits: `b906fc4` · `8750922` Remoção de comentarios redundantes · `d9210d5`
+Explicar como rodar o servidor, como usá-lo e quais são as regras de produção, com uma coleção pronta de chamadas para testes.
 
 ### Frontend
 
-#### FE-01 · Setup do projeto Vue 3 + Vite
-`frontend` `infra`
+#### Base do sistema web
+`frontend` `infra` · concluído em 29/11
 
-SPA com Vue 3, Vite, Pinia, Vue Router e Axios, com layouts, guard de rota e estrutura de pastas.
+Preparar o projeto do sistema web e conectá-lo ao servidor, com um jeito simples de subir tudo junto na máquina de cada pessoa da equipe.
 
-Commits: `d335335` feat: scaffold base Vue 3 + Vite SPA structure
+#### Login e cadastro
+`frontend` `acesso` · concluído em 29/11
 
-#### FE-02 · Login com sessão JWT
-`frontend` `auth`
+**Critérios de aceite**
+- Tela de login; depois de entrar, o usuário volta para a página que tentava acessar
+- Tela de criar conta, que já entra no sistema ao terminar
+- Regras de senha avisadas na própria tela, antes de enviar
 
-- [x] Tela de login com a marca PCPex
-- [x] Sessão (nome, e-mail, perfil, token) persistida no `localStorage`
-- [x] Axios envia o Bearer token e trata `401`
-- [x] Redirecionamento pós-login (`?redirect=` ou dashboard)
+#### Menu e avisos do sistema
+`frontend` `layout` · concluído em 22/11
 
-Commits: `78b440c` test login page · `97c1005` feat: implement login flow with JWT session and global toasts · `2b161d5` (login real na API)
+Menu lateral com acesso a todas as telas, topo com o usuário logado e avisos rápidos de sucesso ou erro após cada ação.
 
-#### FE-03 · Notificações toast globais
-`frontend` `ux`
+#### Componentes padrão para relatórios
+`frontend` `listagens` · concluído em 29/11
 
-A mensagem (`info`) de toda resposta da API vira um toast no canto superior direito, com 4 s de duração e clique para fechar. Requisições `silent` não mostram o toast de sucesso.
+Criar as peças reaproveitadas por todas as telas e pelos relatórios futuros, para que elas tenham o mesmo visual e comportamento.
 
-Commits: `97c1005` · `2b161d5`
+**Critérios de aceite**
+- Tabela com paginação, atualização, ordenação por coluna e ações por linha
+- Janela de filtros configurável por tela
+- Formulários com validação e busca de opções
+- Janelas de detalhes e de confirmação
 
-#### FE-04 · Layout da aplicação (sidebar e header)
-`frontend` `layout`
+#### Painel inicial
+`frontend` `painel` · concluído em 22/11
 
-Shell com menu lateral de navegação e header com o usuário logado.
+Tela inicial com espaço para os gráficos de vendas do mês e do ano e para o resumo de pedidos. Enquanto os relatórios não existem, o painel indica que estão pendentes.
 
-Commits: `0e8dca7` feat: add app shell with sidebar and header, redirect after login
+#### Tela de pedidos
+`frontend` `pedidos` · concluído em 29/11
 
-#### FE-05 · Dashboard com componentes de relatório
-`frontend` `dashboard`
+**Critérios de aceite**
+- Lista de pedidos com busca e ordenação
+- Criar pedido escolhendo cliente e produto
+- Ver detalhes e alterar a prioridade
 
-Visão geral com gráficos de pizza (mensal e anual) e tabela de pedidos no formato de relatório. Como a API ainda não tem as rotas, os componentes mostram "Relatório não implementado" (ver **FE-21**).
+#### Tela de produtos
+`frontend` `produtos` · concluído em 29/11
 
-Commits: `58f0995` pie charts · `7bbdb9c` orders table · `5526f5e` refactor: remove dashboard report mocks
+**Critérios de aceite**
+- Lista de produtos ativos e inativos, com busca por código e descrição
+- Detalhes do produto com os materiais que o compõem
 
-#### FE-06 · Tabela genérica de relatórios
-`frontend` `tabelas`
+#### Tela de ordens de produção
+`frontend` `ordens de produção` · concluído em 29/11
 
-`ReportTableCard` + `useReportTable`, usados por todas as páginas de listagem.
+**Critérios de aceite**
+- Lista na ordem da fila, com busca e ordenação
+- Criar ordem, ver detalhes e alterar prioridade
+- Subir ou descer a ordem na fila
+- Iniciar, registrar lote produzido e cancelar, com confirmação; cada ação só aparece quando é permitida
 
-- [x] Colunas formatadas pelo tipo do header da API (`fromApiTable`)
-- [x] Paginação, botão de atualizar e slot de ações
-- [x] Coluna opcional de ações por linha, com spinner em ações assíncronas
-- [x] Ordenação clicando no cabeçalho (`asc → desc → nenhuma`), enviada como `order_by`
-- [x] Números com até 4 casas decimais
-- [x] Respostas antigas ignoradas (`useLatestRequest`)
+#### Tela de materiais e estoque
+`frontend` `materiais` `estoque` · concluído em 29/11
 
-Commits: `7bbdb9c` · `698065b` · `5ada7fe` · `53f90b1` · `bc73a5e`
+**Critérios de aceite**
+- Lista de materiais com busca por código, descrição e tipo
+- Detalhes com estoque disponível, reservado e livre
+- Registrar entrada de material
 
-#### FE-07 · Filtros configuráveis
-`frontend` `tabelas`
+#### Tela de importação
+`frontend` `importação` · concluído em 29/11
 
-Modal de filtros montado a partir de uma configuração JSON por página. Os valores viram query params com o nome da coluna; vários valores seguem separados por vírgula.
+**Critérios de aceite**
+- Um envio para cada tipo de arquivo, na ordem certa e indicando do que cada um depende
+- Resultado na própria tela: quantos itens foram importados ou quais erros corrigir
 
-- [x] Correção do select remoto que repetia a busca do próprio rótulo em loop
+#### Calendário de produção
+`frontend` `calendário` · concluído em 29/11
 
-Commits: `eefc1f0` · `2bc14f7` fix: stop remote select from re-searching its own selected label · `02247a3` refactor: share enumOptions
+Ver num calendário mensal as entregas dos pedidos e as datas de início, fim previsto e conclusão das ordens de produção.
 
-#### FE-08 · Formulários genéricos
-`frontend` `formulários`
+**Critérios de aceite**
+- Escolher quais tipos de data aparecem, cada um com sua cor
+- Ao clicar num dia, ver os pedidos e ordens daquele dia
 
-`FormDialog` + `FormField` montados a partir de uma configuração de campos, com validação e busca de opções no servidor.
+#### Documentação do sistema web
+`frontend` `docs` · concluído em 30/11
 
-- [x] Títulos longos quebram linha sem empurrar o botão de fechar
-
-Commits: `eefc1f0` · `2bc14f7` · `d09d11c`
-
-#### FE-09 · Modais de detalhes e de confirmação
-`frontend` `ux`
-
-- [x] `DetailsDialog` / `DetailsFields`: exibe um registro a partir de uma configuração de campos, com slot para conteúdo extra
-- [x] `ConfirmDialog`: confirmação genérica com cor configurável
-
-Commits: `505ebae` · `ca73c7c` · `3448373` · `12a6c9e`
-
-#### FE-10 · Integração com a API PCP-Back
-`frontend` `infra`
-
-- [x] Proxy do Vite em `/api` para o backend
-- [x] `docker-compose.yml` subindo backend e Postgres a partir de `./backend`
-- [x] Remoção de todos os mocks
-- [x] Login lendo nome, e-mail e perfil das claims do JWT
-
-Commits: `2b161d5` feat: integrate with the PCP-Back API and remove mocks
-
-#### FE-11 · Página de pedidos
-`frontend` `pedidos`
-
-- [x] Tabela de `GET /order/all` com filtros (número, produto, datas, prioridade, status) e ordenação
-- [x] "Novo pedido": cliente e produto buscados na API; número gerado pelo backend
-- [x] Ver detalhes (com o nome do cliente) e editar prioridade
-
-Commits: `eefc1f0` · `2b161d5` · `3b90124` · `505ebae`
-
-#### FE-12 · Página de produtos
-`frontend` `produtos`
-
-- [x] Tabela com a coluna ativo como chip Ativo/Inativo
-- [x] Filtros por código e descrição
-- [x] Detalhes do produto com a estrutura (materiais, quantidades, perda) logo abaixo
-
-Commits: `698065b` · `ca73c7c` feat: products page with filters, details and structure
-
-#### FE-13 · Página de ordens de produção
-`frontend` `ordens de produção`
-
-- [x] Tabela na ordem da fila, com filtros e ordenação, e "—" para ordens fora da fila
-- [x] "Nova ordem" (número gerado pelo backend)
-- [x] Ações por linha: detalhes, prioridade, subir/descer na fila, iniciar, registrar lote e cancelar, com modal de confirmação colorido; cada ação aparece só nos status em que o backend a permite
-
-Commits: `698065b` · `3448373` feat: production orders page
-
-#### FE-14 · Página de materiais e estoque
-`frontend` `materiais` `estoque`
-
-- [x] Tabela com filtros por código, descrição e tipo
-- [x] Detalhes do material com o estoque
-- [x] Entrada de estoque
-
-Commits: `698065b` · `12a6c9e` feat: materials page with filters, details and stock entry
-
-#### FE-15 · Página de importação
-`frontend` `importação`
-
-- [x] Um card por rota `POST /import/*`, na ordem exigida pelo backend, com chips "Requer" das dependências
-- [x] Upload do JSON e resultado no próprio card: quantidade importada, ou a mensagem e cada erro de validação (`Item N › campo: msg`)
-- [x] Avisos sobre importação tudo-ou-nada e ordem dos arquivos
-- [x] Remoção de arquivos e composables não usados do template
-
-Commits: `8bc2b31` feat: imports page
-
-#### FE-16 · Cadastro de usuário
-`frontend` `auth`
-
-- [x] Botão "Criar conta" no login e página `/auth/register`
-- [x] `POST /auth/signin`, já logando com o token devolvido e mantendo o `?redirect=`
-- [x] Validação da senha com as mesmas regras e mensagens do backend
-- [x] `AuthPanel` compartilhado entre login e cadastro
-
-Commits: `11b5570` feat: register page · `b278d18` feat: validate the register password with the backend's rules
-
-#### FE-17 · Calendário de pedidos e ordens de produção
-`frontend` `calendário`
-
-- [x] Calendário mensal com entrega dos pedidos e início previsto, fim previsto e conclusão das ordens (canceladas ficam de fora)
-- [x] Seleção dos tipos de data exibidos, cada um com sua cor e legenda
-- [x] Clique no dia abre o modal com os pedidos e ordens daquele dia
-- [x] Componentes genéricos `ReportCalendarCard` e `CalendarDayDialog`
-
-Commits: `94522bd` feat: calendar page with order and production order dates
-
-#### FE-18 · Formatação com Prettier
-`frontend` `qualidade`
-
-Prettier configurado no estilo do projeto (sem ponto e vírgula, aspas simples, 100 colunas), com `npm run format` e `npm run format:check`.
-
-Commits: `bec636e` chore: add Prettier and format the codebase
-
-#### FE-19 · README do projeto
-`frontend` `docs`
-
-Setup (env, backend via Docker, dev server e proxy), scripts, estrutura, cliente da API, componentes genéricos e convenções, em português.
-
-Commits: `04a292d` docs: project README · `f93cb83` docs: translate README to Portuguese
-
-#### FE-20 · Documentação da estrutura e das páginas
-`frontend` `docs`
-
-`docs/ESTRUTURA.md` com a estrutura do código, o fluxo de navegação e a descrição de cada página, com capturas de tela.
-
-Commits: `c0a3d95` · `4265348` · `af6e1d7`
+Explicar como rodar o sistema, como o código está organizado e como funciona cada tela, com imagens.
