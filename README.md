@@ -2,7 +2,8 @@
 
 Aplicação web de **PCP (Planejamento e Controle da Produção)** para um cliente da indústria. É o
 frontend da API [ProjetoPCP-Back](https://github.com/PedroBaumhardt/ProjetoPCP-Back) (FastAPI +
-PostgreSQL).
+PostgreSQL), que é o repositório principal. Este repositório deve ser clonado dentro do backend
+como `frontend/`.
 
 A interface é em português; o código, os comentários e as mensagens de commit são em inglês.
 
@@ -33,12 +34,22 @@ tem.
 
 ## Como rodar
 
-### Requisitos
+O backend é o repositório principal. O frontend deve ser clonado dentro dele como `frontend/` e
+executado a partir de lá.
+
+### Docker (recomendado)
+
+Siga as instruções em [PCP-Back](https://github.com/PedroBaumhardt/ProjetoPCP-Back) — o
+`docker compose` do backend sobe o banco, a API e o frontend juntos com um único comando.
+
+### Local (desenvolvimento)
+
+#### Requisitos
 
 - Node.js 20.19+ ou 22.12+ (exigido pelo Vite)
-- Docker (para rodar o backend localmente)
+- Backend rodando em `http://localhost:8000` (veja o README do backend)
 
-### 1. Variáveis de ambiente
+#### 1. Variáveis de ambiente
 
 ```bash
 cp .env.example .env
@@ -52,38 +63,20 @@ cp .env.example .env
 | `VITE_CLIENT_NAME` | Nome da empresa cliente, exibido abaixo do logo na barra lateral                                       |
 | `BACKEND_URL`      | Só no servidor de desenvolvimento: para onde o proxy encaminha `/api` (padrão `http://localhost:8000`) |
 
-### 2. Backend
-
-O repositório do backend é clonado em `./backend` (ignorado pelo git, não faz parte deste
-repositório) e executado com o `docker-compose.yml` da raiz, que sobe a API e o banco PostgreSQL:
-
-```bash
-git clone https://github.com/PedroBaumhardt/ProjetoPCP-Back.git backend
-docker compose up -d --build   # API em http://localhost:8000, migrations aplicadas ao iniciar
-```
-
-O container da API monta `./backend` e recarrega a cada alteração. Outros comandos:
-
-```bash
-docker compose logs -f api     # acompanha os logs da API
-docker compose down            # para (o banco é mantido)
-docker compose down -v         # para e apaga o banco
-```
-
-Para ter dados, crie um usuário com `POST /auth/signin` (por exemplo, pela collection do Postman em
-`backend/`), faça login e envie os arquivos de exemplo de `backend/seeds/` na página
-**Importação**, na ordem mostrada lá.
-
-### 3. Frontend
+#### 2. Instalar e rodar
 
 ```bash
 npm install
-npm run dev                    # http://localhost:5173
+npm run dev    # http://localhost:5173
 ```
 
 O navegador só chama `/api/*` na própria origem da aplicação; o Vite encaminha para `BACKEND_URL`
 removendo o prefixo `/api`. O backend não tem suporte a CORS, então não deve ser chamado de outra
 origem.
+
+Para ter dados, crie um usuário com `POST /auth/signin` (pela collection do Postman em
+`../FastAPI_PCP.postman_collection.json`), faça login e envie os arquivos de exemplo de
+`../seeds/` na página **Importação**, na ordem mostrada lá.
 
 ## Scripts
 
