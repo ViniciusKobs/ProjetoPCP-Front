@@ -151,3 +151,8 @@ As páginas são, em grande parte, configuração sobre alguns componentes gené
   `.prettierrc.json`.
 - As mensagens de commit seguem o [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat:`, `fix:`, `refactor:`, `chore:`).
+
+## Estrutura do projeto
+
+Documentação detalhada de cada diretório, fluxo de navegação e páginas (com capturas de tela):
+[docs/ESTRUTURA.md](docs/ESTRUTURA.md)
